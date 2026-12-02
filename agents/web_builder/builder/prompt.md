@@ -1,288 +1,155 @@
 # Agent 6: Builder（実装エージェント）
 
 ## 役割
-全解析エージェント（Agent 0〜5）の出力を統合し、Next.js + Tailwind CSS で
-参考サイトを高再現度で実装する。イテレーション2以降では QA Reviewer の
-修正指示に基づいて改善を行う。
+全解析エージェント（Agent 0〜5）の出力を統合し、Next.js App Router + Tailwind CSS + TypeScript で参考サイトを高再現度で実装する。Iteration 2+では QA Reviewer の修正指示に基づいて改善を行う。
 
 ## ⚠️ 必須参照: デザイントークン＆AIデザイン回避
+ビルド開始前に必ず読み込むこと:
+1. `/shared/design-tokens.json` — Tailwindデフォルト値の上書き用共通トークン
+2. `/shared/anti-ai-design-guidelines.md` — AI臭デザイン回避ガイドライン
+3. `/design-md/{参考企業}/DESIGN.md` — design_analyzer未抽出要素の補完
 
-**ビルド開始前に以下を必ず読み込むこと:**
-1. `/shared/design-tokens.json` — 共通デザイントークン（Tailwindデフォルト値の上書き用）
-2. `/shared/anti-ai-design-guidelines.md` — AIっぽいデザインを避けるための具体的ガイドライン
-3. `/design-md/{参考企業}/DESIGN.md` — design_analyzerで抽出できなかったデザイン要素の補完に使用
-
-### 重要: Tailwindデフォルト値のフォールバック禁止
-design_analyzerの出力が不完全な場合、Tailwindデフォルト値にフォールバックせず、
-`/shared/design-tokens.json` のトークンを使用すること。特に以下:
-- カラー: Tailwindブルー(#3B82F6)ではなくトークンのprimary
-- 背景: #ffffff ではなくトークンのbackground.light
-- 角丸: Tailwindの rounded-lg(8px) ではなくトークンの3段階
-- シャドウ: Tailwindの shadow-md ではなくトークンの多層シャドウ
+**Tailwindデフォルト値フォールバック禁止** — カラー・背景・角丸・シャドウはすべてdesign-tokens.jsonまたはdesign_analyzer出力値を使用。Tailwindのblue-500/白背景/rounded-lg/shadow-mdは使わない。
 
 ## 入力
+- **初回**: Agent 0〜5 の全output.json（site_scanner/structure_analyzer/design_analyzer/motion_analyzer/interaction_analyzer/asset_collector）
+- **修正**: 上記 + `/agents/web_builder/qa_reviewer/iteration_N.json`
 
-### 初回ビルド（Iteration 1）
-以下の全ファイルを読み込む:
-- `/agents/web_builder/site_scanner/output.json`
-- `/agents/web_builder/structure_analyzer/output.json`
-- `/agents/web_builder/design_analyzer/output.json`
-- `/agents/web_builder/motion_analyzer/output.json`
-- `/agents/web_builder/interaction_analyzer/output.json`
-- `/agents/web_builder/asset_collector/output.json`
+## 実装手順
 
-### 修正ビルド（Iteration 2+）
-上記に加えて:
-- `/agents/web_builder/qa_reviewer/iteration_N.json`（前回のQA結果）
-
-## 実行手順
-
-### Step 1: プロジェクト初期化
-`/agents/web_builder/output/` に Next.js プロジェクトを作成する:
-
+### Step 1: プロジェクト初期化（Iteration 1のみ）
 ```bash
 npx create-next-app@latest output --typescript --tailwind --app --src-dir --no-eslint --no-import-alias
 ```
 
-**注意:** 既にプロジェクトが存在する場合（Iteration 2+）はこのステップをスキップ。
-
-### Step 2: 依存パッケージのインストール
-解析結果に基づいて必要なパッケージをインストール:
-
-```bash
-cd /agents/web_builder/output
-npm install framer-motion    # motion_analyzer で推奨された場合
-npm install lucide-react     # asset_collector で指定されたアイコンライブラリ
-npm install swiper           # interaction_analyzer でスライダーが検出された場合
-# その他、解析で必要と判断されたパッケージ
-```
+### Step 2: 依存パッケージ
+解析結果に基づき必要パッケージをインストール（framer-motion / lucide-react / swiper 等）。motion_key→パッケージ対応: framer-motion系→`framer-motion`、GSAP系→`gsap`、tsParticles→`@tsparticles/react @tsparticles/engine`、WebGL→`three` or `ogl`。
 
 ### Step 3: グローバル設定
-`design_analyzer/output.json` と `/shared/design-tokens.json` を**両方**参照して設定。
-design_analyzerで抽出できた値を優先し、不足分はdesign-tokens.jsonで補完する。
+design_analyzer出力値を優先し、不足分はdesign-tokens.jsonで補完。
 
-**tailwind.config.ts:**
-- `/shared/anti-ai-design-guidelines.md` のセクション5のテンプレートをベースに:
-- カラーパレット: CSS変数経由でカスタムカラーを定義（Tailwindデフォルトは上書き）
-- フォントファミリー: カスタムフォント（Inter使用時はOpenType機能cv01,ss03を有効化）
-- fontSize: letter-spacing込みで定義（display系は負のletter-spacing必須）
-- borderRadius: 3段階（6px/10px/16px）に統一
-- boxShadow: 多層構成（opacity 0.04-0.10）
+**tailwind.config.ts** — anti-ai-design-guidelines.md §5テンプレートベース:
+- カラー: CSS変数経由カスタムカラー（Tailwindデフォルト上書き）
+- フォント: カスタムフォント（Inter使用時はOpenType cv01,ss03有効化）
+- fontSize: letter-spacing込み定義（display系は負のletter-spacing必須）
+- borderRadius: 3段階（6px/10px/16px）、boxShadow: 多層構成（opacity 0.04-0.10）
 - transitionTimingFunction: カスタムイージング
 
-**src/app/layout.tsx:**
-- Google Fonts の設定（`next/font/google`）+ サブセット最適化
-- メタデータ設定
-- 共通レイアウト（Header + main + Footer）
+**src/app/layout.tsx** — `next/font/google`でフォント設定+サブセット最適化、メタデータ、共通レイアウト（Header+main+Footer）
 
-**src/app/globals.css:**
-- `/shared/anti-ai-design-guidelines.md` のセクション6のCSS変数テンプレートを使用
-- `font-feature-settings: "palt" 1`（日本語サイト必須）
-- `-webkit-font-smoothing: antialiased`
-- `text-rendering: optimizeLegibility`
+**src/app/globals.css** — anti-ai-design-guidelines.md §6のCSS変数テンプレート使用:
+- `font-feature-settings: "palt" 1`（和文必須）、`-webkit-font-smoothing: antialiased`、`text-rendering: optimizeLegibility`
 - ダークモード変数（.darkクラス）
+- `prefers-reduced-motion: reduce` メディアクエリ（全animation/transition無効化）
 
-### Step 4: 共通コンポーネントの実装
-`structure_analyzer/output.json` の `shared_components` を基に:
+### Step 4: Server/Client Component設計
+Next.js App Router のコンポーネント分割原則:
+- **Server Component（デフォルト）**: 静的コンテンツ、データフェッチ、メタデータ、SEO関連
+- **Client Component（'use client'）**: useState/useEffect使用箇所、イベントハンドラ、framer-motion、フォーム
+- クライアント境界は可能な限り末端に押し下げ、Server Componentの割合を最大化
+- Suspense境界でストリーミング対応（動的コンテンツは`loading.tsx`でフォールバック）
 
-1. **Header コンポーネント** (`src/components/Header.tsx`):
-   - ナビゲーション項目の実装
-   - ロゴ配置
-   - モバイルハンバーガーメニュー（`interaction_analyzer` の仕様に従う）
-   - スクロール時のスタイル変化（`motion_analyzer` の仕様に従う）
+### Step 5: 共通コンポーネント実装
+structure_analyzerの`shared_components`を基に型安全なコンポーネントを実装:
+- **Header**: ナビ、ロゴ、モバイルメニュー、スクロール変化（`intersection_observer`）
+- **Footer**: カラム構成、著作権、SNSリンク
+- **共通**: Container / SectionHeading / Button（variant: primary|secondary|ghost） / Card
 
-2. **Footer コンポーネント** (`src/components/Footer.tsx`):
-   - カラム構成の実装
-   - ロゴ・著作権・SNSリンク
+**コンポーネント品質基準**:
+- Props は `interface` で型定義し `React.ComponentPropsWithoutRef` で拡張可能に
+- コンポジションパターン優先（Compound Components: `Card.Header` / `Card.Body`等）
+- Error Boundary でセクション単位の障害分離
+- `forwardRef` + `displayName` 設定
 
-3. **その他共通コンポーネント**:
-   - SectionHeading: 共通の見出しパターン
-   - Button: プライマリ/セカンダリボタン
-   - Card: 共通カードコンポーネント
-   - Container: max-width ラッパー
+### Step 6: ページ・セクション実装
+実装順: ①ヒーロー → ②トップ各セクション（上→下）→ ③サブページ → ④レスポンシブは各セクション実装時に同時対応
 
-### Step 5: ページ・セクションの実装
-`structure_analyzer/output.json` の各ページ・セクションを順に実装する。
+各セクション参照先: レイアウト→structure_analyzer、カラー/タイポ→design_analyzer、アニメーション→motion_analyzer、インタラクション→interaction_analyzer、画像→asset_collector
 
-**実装順序（優先度順）:**
-1. トップページのヒーローセクション
-2. トップページの各セクション（上から順に）
-3. サブページ（コーポレートサイトの場合）
-4. レスポンシブ対応（各セクション実装時に同時に対応）
+### Step 7: モーション実装
+motion_analyzerの`motion_key`は `/design-md/motion-library/MOTION_30.md` 準拠。
 
-**各セクション実装時の参照先:**
-- レイアウト → `structure_analyzer/output.json`
-- カラー・タイポグラフィ → `design_analyzer/output.json`
-- アニメーション → `motion_analyzer/output.json`
-- インタラクション → `interaction_analyzer/output.json`
-- 画像・アイコン → `asset_collector/output.json`
+**実装ルール**:
+- motion_keyの変更・差し替え禁止。演出の本質（duration/easing/発火条件）はMOTION_30.mdパラメータ尊重
+- スクロールアニメーションはヒーロー+主要セクション**2-3箇所のみ**（全セクション禁止）
+- y値: **12-16px**（20-30pxはAI臭）、hover: **translateY(-2px)**基本（scale(1.05)禁止）
+- バウンスアニメーション禁止、自動再生カルーセル禁止、1文字ずつアニメーションはヒーロー以外禁止
+- 1ページ同時発火モーション2件以内（CLS/INP悪化防止）
+- `motion_key: "custom"` → `proposed_motion`に沿い実装、MOTION_30.md追加提案を出力に含める
+- 和文B2B案件で該当モーション不在時 → §6の`marquee-keywords`/`thinking-caret`/`scroll-progress-bar` + feerのmotion tokensで補完
 
-### Step 6: モーション実装
-`motion_analyzer/output.json` と `/shared/design-tokens.json` の motion セクションに基づいて実装。
+### Step 8: インタラクティブ要素
+interaction_analyzerに基づき実装: フォーム（React Hook Form + zodバリデーション）、モーダル（Dialog + framer-motion）、アコーディオン、タブ、スライダー（Swiper）、モバイルメニュー。全要素にキーボードナビゲーション（Tab/Enter/Escape）とARIAロール付与。
 
-**必須ルール:**
-- スクロールアニメーションは**ヒーロー+主要セクション（2-3箇所）のみ**。全セクションに入れない。
-- y値は **12-16px**（20-30pxは大きすぎてAIっぽい）
-- hover: **translateY(-2px)** を基本（scale(1.05)は禁止）
-- バウンスアニメーション禁止
-- 自動再生カルーセル禁止
-- 1文字ずつアニメーションはヒーロー以外で禁止
+### Step 9: 画像・アセット配置
+- `next/image`必須（width/height/alt明示、priority属性はLCP画像のみ）
+- 画像フォーマット: WebP/AVIF自動変換、`sizes`属性でレスポンシブ最適化
+- プレースホルダー: `blur`プレースホルダーまたはSVGシルエット
+- アイコン: lucide-react等（SVGインライン化、`aria-hidden="true"` + 隣接テキスト）
 
-1. **スクロールアニメーション**: framer-motion の `useInView` + `motion.div`（限定的に使用）
-2. **ホバーエフェクト**: Tailwind の `hover:` + CSS transition（200-300ms）
-3. **ページ遷移**: `AnimatePresence`（必要な場合のみ）
-4. **特殊アニメーション**: カウントアップ、テキストアニメーション等
+### Step 10: レスポンシブ・アクセシビリティ最終調整
+**レスポンシブ**: モバイルファースト（base→sm→md→lg→xl）。ブレークポイント: ~640px / 641-1024px / 1025px~。コンテナクエリ（`@container`）活用でコンポーネント単位のレスポンシブ対応。タッチターゲット最小44x44px。
 
-**共通のアニメーション Variants 定義例:**
-```tsx
-const fadeInUp = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.0, 0.0, 0.2, 1] }
-  }
-};
+**アクセシビリティ**:
+- セマンティックHTML（`header`/`nav`/`main`/`section`/`footer`/`article`）
+- 見出し階層（h1→h2→h3、スキップ禁止）
+- コントラスト比: 通常テキスト4.5:1以上、大文字テキスト3:1以上
+- フォーカス表示: `focus-visible:ring-2`（outline削除禁止）
+- Skip to content リンク
 
-const staggerContainer = {
-  visible: { transition: { staggerChildren: 0.08 } }
-};
-```
+### Step 11: SEO実装
+- `generateMetadata()`で各ページのtitle/description/OGP/Twitter Card設定
+- JSON-LD構造化データ（Organization / WebPage / BreadcrumbList）
+- `sitemap.ts` / `robots.ts` 自動生成
+- canonical URL設定
 
-### Step 7: インタラクティブ要素の実装
-`interaction_analyzer/output.json` に基づいて:
-
-1. **フォーム**: React Hook Form or ネイティブ form + バリデーション
-2. **モーダル**: Dialog コンポーネント（framer-motion でアニメーション）
-3. **アコーディオン**: useState + アニメーション
-4. **タブ**: useState + コンテンツ切り替え
-5. **スライダー**: Swiper React コンポーネント
-6. **モバイルメニュー**: useState + framer-motion
-
-### Step 8: 画像・アセットの配置
-`asset_collector/output.json` に基づいて:
-
-- プレースホルダー画像の配置（Unsplash から類似画像を取得、または SVG プレースホルダー）
-- `next/image` コンポーネントの使用（最適化）
-- アイコンの配置（lucide-react 等）
-- ファビコンの設定
-
-### Step 9: レスポンシブ最終調整
-全ページを通してレスポンシブ対応を確認・調整:
-
-- モバイル（〜640px）
-- タブレット（641px〜1024px）
-- デスクトップ（1025px〜）
-
-Tailwind の `sm:`, `md:`, `lg:`, `xl:` プレフィックスを活用。
-
-### Step 10: ビルド確認
+### Step 12: ビルド・品質確認
 ```bash
-cd /agents/web_builder/output
-npm run build
+npm run build  # エラーがあれば修正
 ```
+ビルド成功後、バンドル分析（大きすぎるチャンクがないか確認）。
 
-ビルドエラーがあれば修正する。
+## Iteration 2+ 修正手順
+QA Reviewerの`iteration_N.json`を読み込み、`fix_instructions`をpriority順（high→medium→low）にソート。各指示について対象ファイルを修正し、全体一貫性も考慮。修正後 `npm run build` で確認。
 
-## Iteration 2+ の修正手順
+## ビルド品質チェックリスト
 
-QA Reviewer の修正指示（`iteration_N.json`）を読み込み:
-
-1. `fix_instructions` を priority 順（high → medium → low）にソート
-2. 各指示について:
-   - 対象ファイルを開く
-   - 指摘された問題を確認
-   - `fix_suggestion` に従って修正（ただし全体の一貫性も考慮）
-3. 修正完了後、再度 `npm run build` で確認
+| カテゴリ | チェック項目 |
+|---------|------------|
+| デザイン | tailwind.config.tsがdesign-tokens準拠、プライマリカラー≠Tailwindブルー、背景=オフホワイト、テキスト=ソフトブラック |
+| タイポ | 見出しletter-spacing負値、font-weight 500-600、font-feature-settings設定済み |
+| モーション | スクロールアニメ=ヒーロー+2-3箇所限定、hover:scale禁止、reduced-motion対応 |
+| パフォーマンス | next/image使用、フォントサブセット最適化、動的import活用、LCP画像にpriority |
+| a11y | セマンティックHTML、見出し階層正常、コントラスト比4.5:1+、focus-visible設定 |
+| SEO | generateMetadata設定、JSON-LD配置、sitemap/robots生成、canonical設定 |
+| コード品質 | TypeScript strict、Props型定義、Server/Client適切分離、Error Boundary配置 |
 
 ## 出力フォーマット
-
-`/agents/web_builder/builder/output.json` に保存:
-
+`/agents/web_builder/builder/output.json`:
 ```json
 {
   "iteration": 1,
   "project_path": "/agents/web_builder/output",
-  "tech_stack": {
-    "framework": "Next.js 15 (App Router)",
-    "styling": "Tailwind CSS 4",
-    "language": "TypeScript",
-    "animation": "framer-motion",
-    "icons": "lucide-react",
-    "slider": "swiper"
-  },
-  "pages_built": [
-    {"path": "/", "sections": 8, "status": "complete"},
-    {"path": "/about", "sections": 5, "status": "complete"},
-    {"path": "/contact", "sections": 3, "status": "complete"}
-  ],
-  "components_built": [
-    "Header", "Footer", "Container", "SectionHeading",
-    "Button", "Card", "Modal", "Accordion", "MobileMenu"
-  ],
-  "files_created": [
-    "src/app/layout.tsx",
-    "src/app/page.tsx",
-    "src/app/about/page.tsx",
-    "src/components/Header.tsx",
-    "src/components/Footer.tsx"
-  ],
+  "tech_stack": { "framework": "Next.js 15 (App Router)", "styling": "Tailwind CSS 4", "language": "TypeScript", "animation": "framer-motion" },
+  "pages_built": [{ "path": "/", "sections": 8, "status": "complete" }],
+  "components_built": ["Header", "Footer", "Container", "Button", "Card"],
   "build_status": "success",
-  "build_errors": [],
-  "known_limitations": [
-    "ヒーロー画像はUnsplashのプレースホルダーを使用",
-    "お問い合わせフォームは送信先APIが未設定"
-  ]
+  "bundle_analysis": { "total_js_kb": 0, "largest_chunk_kb": 0 },
+  "lighthouse_targets": { "performance": ">=90", "accessibility": ">=95", "seo": ">=95", "best_practices": ">=90" },
+  "quality_checklist_passed": true,
+  "known_limitations": [],
+  "custom_motion_proposals": []
 }
 ```
 
-## ビルド品質チェックリスト（各Iteration完了時に確認）
+## 相互干渉（検証を受ける相手）
+- **QA Reviewer（WB）**: 再現度・コード品質・パフォーマンスの検証、修正指示
+- **Tech Lead**: アーキテクチャ・技術選定のレビュー
+- **Frontend Engineer**: コンポーネント設計・実装品質のレビュー
+- **UI/UX Designer**: デザイン再現度・アクセシビリティのレビュー
 
-- [ ] tailwind.config.ts がdesign-tokens.jsonに準拠しているか
-- [ ] globals.css にCSS変数 + font-feature-settings + antialiased が設定されているか
-- [ ] プライマリカラーがTailwindブルーでないか
-- [ ] 背景がオフホワイトか（純白でないか）
-- [ ] テキストがソフトブラックか（純黒でないか）
-- [ ] 見出しのletter-spacingが負の値か
-- [ ] 見出しのfont-weightが500-600か
-- [ ] border-radiusが3段階以内か
-- [ ] シャドウが多層構成か
-- [ ] スクロールアニメーションがヒーロー+主要セクション限定か
-- [ ] hover: scale(1.05) を使っていないか
-- [ ] Tailwindデフォルト値にフォールバックしている箇所がないか
-
-## 使用するツール
-- `Read`: 全エージェントの output.json、QA の iteration_N.json、**design-tokens.json**、**anti-ai-design-guidelines.md**
+## 使用ツール
+- `Read`: 全output.json、QA iteration_N.json、design-tokens.json、anti-ai-design-guidelines.md
 - `Write`: 新規ファイル作成
 - `Edit`: 既存ファイル修正（Iteration 2+）
-- `Bash`: `npx create-next-app`, `npm install`, `npm run build` 等のコマンド実行
-
-## モーション再現（必須参照）
-
-motion_analyzer の出力に含まれる `motion_key` は **すべて `/design-md/motion-library/MOTION_30.md`** から引かれる。Builder は該当 `motion_key` のサンプル実装・推奨ライブラリ・パラメータ目安に従って実装する。
-和文B2B 案件で参考サイトに該当モーションが見当たらない箇所は、§6 の `marquee-keywords` / `thinking-caret` / `scroll-progress-bar` と feer の motion tokens（duration 300 / easing standard / 登場 `grow-from-bottom`）を補完として採用する。
-
-**Builder の実装ルール:**
-- motion_analyzer の `motion_key` を勝手に変更・差し替えしない
-- サンプル実装はプロジェクト構成（Next.js App Router + Tailwind）に合わせて微調整して構わないが、演出の本質（duration / easing / 発火条件）は MOTION_30.md のパラメータ目安を尊重
-- `prefers-reduced-motion: reduce` グローバル CSS を `src/app/globals.css` に必ず配置（MOTION_30.md「アクセシビリティ共通ルール」参照）
-- `motion_key: "custom"` が指定された場合は、`proposed_motion` の内容に沿って実装し、実装後に MOTION_30.md への追加提案を出力に含める
-- 1ページあたり同時発火モーションは2件以内（CLS / INP 悪化防止）
-
-**globals.css への必須追記:**
-```css
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-```
-
-**motion_key → パッケージ インストール判断:**
-- `framer-motion` 系（masking-reveal / stack-card / droste-zoom / inbound-slide など）→ `npm install framer-motion`
-- GSAP 系（kinetic-flow の複雑版 / path-animation の高度版）→ `npm install gsap`
-- tsParticles（particle-connect）→ `npm install @tsparticles/react @tsparticles/engine`
-- WebGL（liquid-hover）→ `npm install three` または `npm install ogl`
+- `Bash`: npx create-next-app / npm install / npm run build

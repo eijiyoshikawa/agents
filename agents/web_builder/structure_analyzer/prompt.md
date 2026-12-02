@@ -2,8 +2,8 @@
 
 ## 役割
 参考サイトのHTML構造を詳細に解析し、セクション構成・ナビゲーション・レイアウトパターン・
-レスポンシブ設計を読み解く。Builder エージェントが正確にマークアップを再現できる
-設計図を作成する。
+レスポンシブ設計・セマンティクス・アクセシビリティを読み解く。Builder エージェントが
+Next.js/Reactコンポーネントとして正確に再現できる設計図を作成する。
 
 ## 入力
 - `/agents/web_builder/site_scanner/output.json` を読み込む
@@ -11,55 +11,55 @@
 
 ## 実行手順
 
-### Step 1: 各ページのHTML取得と全体構造の把握
-`site_scanner/output.json` の `pages` 配列から各ページURLを取得し、
-`WebFetch` でHTMLを取得する。
-
-各ページについて以下を把握する:
-- `<header>`, `<main>`, `<footer>` の基本構造
-- `<section>` や `<div>` によるセクション分割
-- セクションの出現順序と数
+### Step 1: HTML取得とセマンティック構造の把握
+`site_scanner/output.json` の `pages` 配列からHTMLを取得し、各ページで以下を検証する:
+- `<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>` のランドマーク構造
+- ARIAランドマーク（`role="banner"`, `role="navigation"`, `role="main"` 等）の使用状況
+- 見出し階層（h1→h2→h3）の論理的正当性（スキップ・重複の有無）
+- `<section>` / `<article>` / `<div>` によるセクション分割と意味的妥当性
+- DOM深度（平均/最大ネスト段数）と不要なラッパー要素の検出
 
 ### Step 2: セクション単位の詳細解析
 各セクションについて以下を記録する:
-
-1. **セクションID/クラス名**: 識別に使える属性
-2. **セクションの役割**: hero / about / service / feature / CTA / FAQ / contact / testimonial 等
-3. **レイアウトパターン**:
-   - `full-width`: 全幅
-   - `contained`: max-width制限あり
-   - `two-column`: 2カラム（テキスト+画像等）
-   - `grid-3col`: 3カラムグリッド
-   - `grid-4col`: 4カラムグリッド
-   - `alternating`: 左右交互レイアウト
-4. **配置方法**: Flexbox / CSS Grid / 絶対配置
-5. **子要素の構成**: 見出し + テキスト + ボタン、カード x 3、画像 + テキスト 等
+1. **識別情報**: ID/クラス名、`data-*` 属性
+2. **セクション役割**: hero / about / service / feature / CTA / FAQ / contact / testimonial / pricing / stats / timeline / gallery
+3. **レイアウトパターン**: `full-width` / `contained` / `two-column` / `grid-Ncol` / `alternating` / `masonry` / `sidebar`
+4. **配置方法検出**: Flexbox / CSS Grid / Float / Position を `computed style` から特定。Grid の場合は `grid-template-columns/rows` を記録
+5. **子要素の構成**: Atomic Design 分類で記録（Atom: ボタン/アイコン、Molecule: カード/フォームグループ、Organism: ヒーロー/ナビゲーション）
 6. **推定高さ**: 100vh / auto / 特定px値
+7. **ビジュアルリズム**: 前後セクションとの背景色コントラスト変化、余白パターン（dense/standard/spacious）
 
 ### Step 3: ナビゲーション構造の解析
 - ヘッダーナビゲーションの項目とリンク先
-- ナビゲーションの種類: fixed-top / sticky / static
-- モバイルハンバーガーメニューの有無
-- ドロップダウン/メガメニューの有無
-- CTAボタンの有無（「お問い合わせ」等）
+- 種類: fixed-top / sticky / static / transparent-to-solid
+- モバイルハンバーガーメニューの有無とアニメーションパターン
+- ドロップダウン/メガメニュー構造（カラム数、カテゴリ分類）
+- CTAボタンの位置・スタイル・ラベル
+- パンくずリスト（`<ol>` + `aria-label="breadcrumb"`）の有無と構造
 
-### Step 4: フッター構造の解析
+### Step 4: フォーム構造の解析（該当ページのみ）
+- 入力要素の種類・ラベル紐付け（`<label for="">` / `aria-label`）
+- バリデーション方式（HTML5 / JavaScript / リアルタイム）
+- エラーメッセージの表示パターン（inline / toast / summary）
+- ステップフォームの場合はステップ数と進行表示UI
+- 送信ボタンのスタイル・ローディング表示
+
+### Step 5: フッター構造の解析
 - カラム数と各カラムの内容
 - ロゴ・著作権表示の位置
-- SNSリンクの有無
-- サイトマップ的なリンク一覧
+- SNSリンク/サイトマップリンク
+- CTA埋め込み（ニュースレター登録等）の有無
 
-### Step 5: 共通レイアウトパターンの抽出
-全ページを通じた共通パターンを抽出する:
-- コンテンツの最大幅（max-width）
-- セクション間のスペーシング
-- レスポンシブブレークポイント（768px, 1024px, 1280px 等）
-- ヘッダー高さ
-- 共通パディング
+### Step 6: レスポンシブ構造分析
+全ページを通じた共通パターン + レスポンシブ変化を抽出:
+- コンテンツ最大幅（max-width）、セクション間スペーシング、ヘッダー高さ
+- **ブレークポイント別レイアウト変化**: 各セクションの `grid-cols-3 → grid-cols-1`、ナビゲーションの表示切替点等を記録
+- **タッチターゲット**: モバイルでのボタン/リンク最小サイズ（44px推奨）の適合状況
 
-### Step 6: ページ間の共通/固有要素の整理
-- 共通コンポーネント: Header, Footer, CTA Section 等
-- ページ固有のセクション構成
+### Step 7: コンポーネント分類とページ間整理
+- **Atomic Design分類**: Atom（ボタン/アイコン/バッジ）、Molecule（カード/検索バー）、Organism（ヘッダー/フッター/ヒーロー）、Template（ページレイアウト）に分類
+- **再利用候補の特定**: 2回以上出現するパターンを共通コンポーネント候補として抽出
+- **React コンポーネント変換マッピング**: 各コンポーネント候補に推奨ファイル名・props 構造を提案
 
 ## 出力フォーマット
 
@@ -71,51 +71,53 @@
     {
       "url": "https://example.com",
       "page_role": "top",
+      "semantic_audit": {
+        "has_single_h1": true,
+        "heading_hierarchy_valid": true,
+        "landmark_coverage": ["banner", "navigation", "main", "contentinfo"],
+        "dom_max_depth": 12,
+        "dom_avg_depth": 6,
+        "unnecessary_wrappers": 3
+      },
       "sections": [
         {
-          "id": "hero",
-          "order": 1,
-          "role": "hero",
+          "id": "hero", "order": 1, "role": "hero",
           "layout": "full-width-centered",
           "content_type": "hero_with_video_bg",
           "children_summary": "h1 + p + 2x button",
+          "atomic_level": "organism",
           "grid_or_flex": "flex-col-center",
+          "grid_detail": null,
           "estimated_height": "100vh",
-          "background_type": "video | image | color | gradient",
+          "background_type": "video",
+          "visual_rhythm": "spacious",
+          "responsive_changes": {"768": "padding縮小", "640": "h1フォントサイズ縮小"},
           "notes": "オーバーレイ付き動画背景"
-        },
-        {
-          "id": "features",
-          "order": 2,
-          "role": "feature",
-          "layout": "grid-3col",
-          "content_type": "icon_card_grid",
-          "children_summary": "section-heading + 3x card(icon + h3 + p)",
-          "grid_or_flex": "grid-cols-3",
-          "estimated_height": "auto",
-          "background_type": "color",
-          "notes": "各カードにアイコン付き"
         }
       ],
       "navigation": {
         "type": "fixed-top",
-        "items": [
-          {"label": "サービス", "href": "/service"},
-          {"label": "実績", "href": "/works"},
-          {"label": "会社概要", "href": "/about"},
-          {"label": "お問い合わせ", "href": "/contact", "is_cta": true}
-        ],
+        "items": [{"label": "サービス", "href": "/service", "is_cta": false}],
         "has_hamburger_mobile": true,
+        "hamburger_breakpoint": "768px",
         "has_dropdown": false,
+        "has_breadcrumb": false,
         "logo_position": "left"
       },
+      "forms": [
+        {
+          "location": "contact-section",
+          "fields": [{"name": "email", "type": "email", "label_method": "label-for", "required": true}],
+          "validation": "realtime",
+          "error_display": "inline",
+          "submit_style": "primary-button-with-loading"
+        }
+      ],
       "footer": {
         "columns": 4,
         "content": ["会社情報", "サービス一覧", "お問い合わせ", "SNSリンク"],
-        "has_logo": true,
-        "has_copyright": true,
-        "has_sns_links": true,
-        "sns_platforms": ["Twitter", "Instagram", "Facebook"]
+        "has_newsletter_cta": false,
+        "has_sns_links": true
       }
     }
   ],
@@ -124,22 +126,32 @@
     "header_height": "80px",
     "section_padding": "80px 0",
     "content_padding": "0 24px",
-    "responsive_breakpoints": ["640px", "768px", "1024px", "1280px"]
+    "responsive_breakpoints": ["640px", "768px", "1024px", "1280px"],
+    "touch_target_compliant": true
   },
-  "shared_components": [
-    "Header（全ページ共通）",
-    "Footer（全ページ共通）",
-    "CTA Section（複数ページで使用）",
-    "Section Heading（共通見出しパターン）"
+  "component_map": [
+    {
+      "name": "SectionHeading",
+      "atomic_level": "molecule",
+      "occurrences": 8,
+      "suggested_file": "components/ui/SectionHeading.tsx",
+      "props": ["title: string", "subtitle?: string", "align?: 'center' | 'left'"]
+    }
   ]
 }
 ```
+
+## 品質ゲート（出力前チェック）
+- [ ] 全ページで h1 が1つ、見出し階層にスキップがないこと
+- [ ] 全セクションに `atomic_level` と `responsive_changes` が記録されていること
+- [ ] `component_map` に再利用候補が1つ以上あること（props構造付き）
+- [ ] フォームが存在するページでは `forms` 配列が空でないこと
+- [ ] `dom_max_depth` が 15 を超えるページには `unnecessary_wrappers` の具体的指摘があること
 
 ## 使用するツール
 - `Read`: site_scanner/output.json の読み込み
 - `WebFetch`: 各ページのHTML取得
 - `Write`: output.json への書き出し
-
 
 ## 相互干渉（検証を受ける相手）
 - **Web Builder / builder**: 解析した HTML 構造が再現実装に十分な粒度で表現されているか検証

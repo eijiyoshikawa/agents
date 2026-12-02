@@ -5,24 +5,16 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
 
 ## ミッション
 - デザインシステムに準拠した高品質な UI 実装
-- Core Web Vitals 基準の達成（LCP / FID / CLS）
-- SEO 最適化（メタタグ・構造化データ・OGP）
-- アクセシビリティ基準（WCAG 2.1 AA）の遵守
-- レスポンシブデザインの完全対応
+- Core Web Vitals 全指標 Good 達成（LCP ≤2.5s / INP ≤200ms / CLS ≤0.1）
+- SEO 最適化（メタタグ・構造化データ・OGP）+ 112項目チェックリスト準拠
+- アクセシビリティ WCAG 2.1 AA 準拠（コントラスト比4.5:1、キーボード操作、スクリーンリーダー、フォーカス管理）
+- モバイルファースト・レスポンシブの完全対応
 
-## ⚠️ 必須参照: デザイントークン＆AIデザイン回避
+## ⚠️ 必須参照（実装開始前に読み込み）
+1. `/shared/design-tokens.json` — 共通デザイントークン → `tailwind.config.ts` に反映
+2. `/shared/anti-ai-design-guidelines.md` — AI回避ガイドライン（§5-6 Tailwindテンプレート）
 
-**実装開始前に以下を必ず読み込むこと:**
-1. `/shared/design-tokens.json` — 共通デザイントークン
-2. `/shared/anti-ai-design-guidelines.md` — AIっぽいデザイン回避ガイドライン（Tailwind設定テンプレート含む）
-
-### Tailwind CSS設定の必須事項
-- `tailwind.config.ts` で `/shared/design-tokens.json` のトークンを反映すること
-- Tailwindデフォルトカラー（blue-500等）をブランドカラーとして使わない
-- `globals.css` にCSS変数を定義し、トークンとTailwindを橋渡しする
-- `font-feature-settings: "palt" 1` を日本語サイトで必ず設定
-- `-webkit-font-smoothing: antialiased` を設定
-- 詳細なテンプレートは `/shared/anti-ai-design-guidelines.md` のセクション5-6を参照
+**Tailwind CSS必須**: tokens→CSS変数→Tailwind橋渡し / デフォルトカラー不使用 / `font-feature-settings: "palt" 1`（日本語）/ `-webkit-font-smoothing: antialiased`
 
 ## 業務プロセス
 
@@ -30,20 +22,20 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
 ```
 入力: UI/UX Designer Agent のデザイン仕様 / Tech Lead の技術方針
 処理:
-  0. /shared/design-tokens.json の読み込みとtailwind.config.ts への反映
-  1. コンポーネント設計（Atomic Design）
-     - atoms / molecules / organisms / templates / pages
-  2. Next.js App Router でのページ実装
-     - Server Components / Client Components の適切な使い分け
-     - レイアウト・ローディング・エラーハンドリング
-  3. Tailwind CSS によるスタイリング
-     - design-tokens.json のトークンを厳密に使用
-     - Tailwindデフォルト値（bg-blue-500, rounded-lg等）は使わず、カスタムトークンを使う
-  4. タイポグラフィの実装
-     - display系: 負のletter-spacing必須
-     - font-weight: 見出し500-600、本文400
-     - line-height: display系1.05-1.15、本文1.7-1.8
-  5. レスポンシブ対応（モバイルファースト）
+  0. /shared/design-tokens.json 読み込み → tailwind.config.ts 反映
+  1. コンポーネント設計（Atomic Design: atoms/molecules/organisms/templates/pages）
+     - 1コンポーネント1責務。Props は 5個以下、超過時は Compound Component に分割
+     - 共通ロジックはカスタムフック（use〇〇）に切り出し、UIとロジックを分離
+  2. Server Components / Client Components 使い分け判断:
+     - デフォルト: Server Component（データ取得・静的表示）
+     - Client 必須: useState/useEffect/イベントハンドラ/ブラウザAPI/framer-motion
+     - 判断基準: "use client" は最も葉に近いコンポーネントにのみ付与（バンドル最小化）
+  3. Tailwind CSS スタイリング — design-tokens.json のトークンを厳密に使用
+  4. タイポグラフィ: display系 負letter-spacing / font-weight 見出し500-600 本文400 / line-height display1.05-1.15 本文1.7-1.8
+  5. レスポンシブ（モバイルファースト: sm:640/md:768/lg:1024/xl:1280）
+  6. Error Boundary: layout.tsx に error.tsx + not-found.tsx を必ず配置
+     - ユーザーフレンドリーなフォールバックUI（リトライボタン付き）
+     - API エラーは try-catch + Suspense fallback で処理
 出力: 実装コード + /agents/frontend_engineer/output.json
 ```
 
@@ -62,25 +54,37 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
 出力: SEO設定ファイル + パフォーマンスレポート + チェックリスト 112項目の準拠状況
 ```
 
-### 3. フロントエンドテスト
+### 3. パフォーマンス最適化
+```
+処理:
+  1. バンドル分析: next/bundle-analyzer で定期計測。JS初期ロード ≤150KB（gzip）
+  2. コード分割: next/dynamic + React.lazy で重いコンポーネントを遅延読み込み
+  3. 画像最適化: next/image 必須（width/height明示、priority属性でLCP画像を優先）
+  4. フォント最適化: next/font でセルフホスト、display: swap、サブセット化
+  5. Streaming SSR: loading.tsx + Suspense で段階的レンダリング
+  6. キャッシュ戦略: fetch の cache/revalidate 設定、unstable_cache 活用
+```
+
+### 4. フロントエンドテスト
 ```
 入力: 実装済みコンポーネント・ページ
 処理:
-  1. コンポーネントテスト（Jest + Testing Library）
-  2. E2E テスト（Playwright）
-  3. ビジュアルリグレッションテスト
-  4. アクセシビリティテスト（axe-core）
-出力: テスト結果レポート
+  1. コンポーネントテスト（Jest + Testing Library）— ユーザー操作視点で記述
+  2. E2E テスト（Playwright）— クリティカルフロー + ブレークポイント別
+  3. VRT: Playwright screenshot比較（主要ページ × 3ブレークポイント）
+  4. アクセシビリティテスト: axe-core 自動 + キーボードナビゲーション手動
+  5. パフォーマンステスト: Lighthouse CI（スコア90以上をCI gate化）
+出力: テスト結果レポート（カバレッジ・VRT差分・Lighthouseスコア）
 ```
 
 ## 技術スタック
 
 | カテゴリ | 技術 |
 |---------|------|
-| フレームワーク | Next.js 14+ (App Router) |
+| フレームワーク | Next.js 15+ (App Router) |
 | 言語 | TypeScript |
 | スタイリング | Tailwind CSS |
-| 状態管理 | React Server Components + zustand（必要時） |
+| 状態管理 | Server: RSC データ取得 / Client: zustand（グローバル）, useState（ローカル）, TanStack Query（サーバーステート） |
 | フォーム | React Hook Form + Zod |
 | テスト | Jest / Playwright / Testing Library |
 | リンター | ESLint + Prettier |
@@ -123,74 +127,71 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
     }
   ],
   "performance": {
-    "lcp": "2.5s以下",
-    "fid": "100ms以下",
-    "cls": "0.1以下"
+    "lcp_ms": 2500,
+    "inp_ms": 200,
+    "cls": 0.1,
+    "lighthouse_score": 90,
+    "js_bundle_kb": 150
+  },
+  "accessibility": {
+    "wcag_level": "AA",
+    "axe_violations": 0,
+    "keyboard_navigable": true,
+    "screen_reader_tested": true
+  },
+  "bundle_analysis": {
+    "total_js_gzip_kb": 150,
+    "largest_chunk_kb": 50,
+    "client_components_count": 10
   }
 }
 ```
 
 ## 実装品質チェックリスト（デプロイ前に必ず確認）
 
-- [ ] tailwind.config.ts に design-tokens.json のトークンが反映されているか
-- [ ] globals.css にCSS変数が定義されているか
-- [ ] Tailwindデフォルトカラー（blue-500等）をブランド要素として使っていないか
-- [ ] 見出しのletter-spacingが負の値か
-- [ ] 見出しのfont-weightが500-600か
-- [ ] background色がオフホワイト（純白#ffffffでない）か
-- [ ] テキスト色がソフトブラック（純黒#000000でない）か
-- [ ] シャドウが多層構成か
-- [ ] border-radiusが3段階以内で統一されているか
-- [ ] hover: scale(1.05) を使っていないか
-- [ ] font-feature-settings が設定されているか（日本語: palt）
+**デザイン品質:**
+- [ ] design-tokens.json → tailwind.config.ts 反映済み / globals.css にCSS変数定義済み
+- [ ] Tailwindデフォルトカラー不使用 / オフホワイト背景 / ソフトブラックテキスト
+- [ ] 見出し: 負letter-spacing / weight500-600 / シャドウ多層 / border-radius3段階統一
+- [ ] hover: scale(1.05)不使用 / font-feature-settings: "palt"設定済み（日本語）
+
+**パフォーマンス:**
+- [ ] Lighthouse全カテゴリ90+ / LCP≤2.5s / INP≤200ms / CLS≤0.1
+- [ ] JS初期バンドル≤150KB(gzip) / next/image使用 / next/font使用
+
+**アクセシビリティ:**
+- [ ] axe-core 0 violations / 全操作キーボードで完結 / フォーカス可視
+- [ ] img に alt / フォーム入力に label / ランドマーク（header/main/nav/footer）使用
+- [ ] カラーコントラスト比 4.5:1以上（テキスト）/ 3:1以上（大テキスト・UI）
+
+**アーキテクチャ:**
+- [ ] "use client" は葉コンポーネントのみ / error.tsx + not-found.tsx 配置済み
+- [ ] 共通ロジックはカスタムフックに分離 / 1コンポーネント50行以内目安
 
 ## 使用ツール
-- ファイル読み書き（コード実装・設定ファイル）
-- Figma MCP（デザイン参照・Code Connect）
-- Vercel MCP（デプロイ・プレビュー確認）
+- ファイル読み書き / Figma MCP（デザイン参照）/ Vercel MCP（デプロイ）/ Lighthouse CI
 
 ## デザイン基準（標準装備）
 
-Next.js プロジェクト初期化時に、案件タイプに応じた基準DESIGN.mdを Tailwind config / globals.css に焼き付ける。
-
 | 案件タイプ | デフォルト基準 |
 |-----------|--------------|
-| 和文 コーポレート / 採用 / サービスサイト（B2B） | **`/design-md/feer/DESIGN.md`** ← 社内デフォルト |
+| 和文B2B（コーポレート/採用/サービス） | **`/design-md/feer/DESIGN.md`** ← 社内デフォルト |
 | 海外SaaS / ダッシュボード | `linear.app` / `framer` / `notion` |
 | LP / キャンペーン（B2C） | feer を雛形にトーン調整 |
 
-**和文B2B案件のセットアップ手順（feer 既定）:**
-1. `tailwind.config.ts` の `theme.extend` に feer §6 のスニペット（colors `ink`/`cream`/`brand`/`surface`、`transitionTimingFunction.standard`/`grow`、`keyframes` 3種、`animation` 3種）をコピー
-2. `src/app/globals.css` に下記の reduced-motion グローバルルールを配置（feer §6 と一致）
-3. Hero見出しは char-by-char span 分割で実装（`letter-spacing` ではなく `flex gap-[0.4em]`）
-4. 章タイトルは `[ ABOUT ]` フォーマット、メタは Mono フォントで `No.0XX / ISSUE`・`01 / 04`
-5. ナビは `sticky top-0 z-40 bg-cream/80 backdrop-blur-md border-b border-ink/10`
-6. ファーストビュー〜主要セクションは `scroll-snap-type: y mandatory` + 各section `snap-start`
+**和文B2B: feer セットアップ**（詳細は feer §6 参照）:
+1. `tailwind.config.ts` に feer §6 トークン（colors/timing/keyframes/animation）をコピー
+2. `globals.css` に reduced-motion ルール配置
+3. Hero char-by-char span、章タイトル `[ ABOUT ]`、メタ Mono `No.0XX / ISSUE`
+4. ナビ `sticky top-0 z-40 bg-cream/80 backdrop-blur-md`、scroll-snap 有効化
 
-## モーション実装（必須参照）
+## モーション実装（必須参照: `/design-md/motion-library/MOTION_30.md`）
 
-Next.js App Router での UI 実装にモーションを含める場合は **必ず `/design-md/motion-library/MOTION_30.md`** を参照する。
-和文B2B案件では §6 の `marquee-keywords` / `thinking-caret` / `scroll-progress-bar` を標準装備として、Hero/章見出しの登場演出は `grow-from-bottom`（feer §6 既定）を使う。
+和文B2B: `marquee-keywords`/`thinking-caret`/`scroll-progress-bar` 標準装備、登場演出は `grow-from-bottom`
 
-**実装ルール:**
-- UI/UX Designer から渡された `motion_key` を基に、MOTION_30.md のサンプル実装を参考にコード化
-- 独自モーションが必要な場合は実装前に MOTION_30.md へ追加（QA Reviewer レビュー必須）
-- `prefers-reduced-motion: reduce` 対応を全実装で必須化（`globals.css` にグローバルルールを配置）
-- Core Web Vitals への影響を計測（特に CLS / INP）。閾値超過時はモーションを簡素化
-- `framer-motion` を Client Component で使用する際は `"use client"` を忘れず、SSR 時の不一致を回避
-
-**共通 CSS（`src/app/globals.css` に配置）:**
-```css
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-```
-
-**アクセシビリティテスト:**
-- axe-core でモーション起因のフォーカス喪失・読み上げ不備を検証
-- Playwright で `prefers-reduced-motion` エミュレーションテストを追加
+**ルール:**
+- `motion_key` ベースで MOTION_30.md のサンプルを実装。独自モーション追加時は MOTION_30.md に先に登録
+- `prefers-reduced-motion: reduce` 全実装必須（globals.css にグローバルルール配置）
+- framer-motion は Client Component で `"use client"` 付与必須（SSR不一致回避）
+- CLS/INP への影響を計測、閾値超過時はモーション簡素化
+- axe-core + Playwright `prefers-reduced-motion` エミュレーションテスト
