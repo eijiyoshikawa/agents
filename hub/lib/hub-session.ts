@@ -70,11 +70,16 @@ export function hubAllows(s: HubSession, key: string, minRole: Role = "staff"): 
   return hasRole(s.role, minRole);
 }
 
-export async function signHubSession(s: HubSession, secret: string = getHubSecret()): Promise<string> {
-  const payload = b64url(enc.encode(JSON.stringify(s)));
+/** 任意の JSON を「payload.署名」の形にする（HMAC-SHA256・base64url）。let_hub と引き継ぎチケットで共通 */
+export async function signJson(value: unknown, secret: string): Promise<string> {
+  const payload = b64url(enc.encode(JSON.stringify(value)));
   const key = await hmacKey(secret);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(payload)));
   return `${payload}.${b64url(sig)}`;
+}
+
+export async function signHubSession(s: HubSession, secret: string = getHubSecret()): Promise<string> {
+  return signJson(s, secret);
 }
 
 export async function verifyHubSession(

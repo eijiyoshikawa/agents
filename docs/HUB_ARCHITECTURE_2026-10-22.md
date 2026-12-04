@@ -58,6 +58,11 @@ flowchart TB
   dash --> meishi
   dash --> console
 
+  subgraph ext["独自ドメインのシステム（共通 Cookie が届かない → チケット引き継ぎ。2026-12-04 追加）"]
+    genba["ゲンバキャリア 管理画面<br/>www.genbacareer.jp/admin<br/>eijiyoshikawa/genbacareer<br/>exec（または「ログインできるサイト」でチェック）"]
+  end
+  dash -- "/sso/genbacareer<br/>60 秒有効・1 回限りの署名つきチケットを POST<br/>GENBACAREER_SSO_SECRET" --> genba
+
   subgraph data["データ・外部サービス"]
     direction LR
     pg[("Neon Postgres<br/>hub_member ／ Ops ／ ペルソナ ／ 人材紹介")]
@@ -98,15 +103,17 @@ flowchart TB
 | 人材紹介 KPI | jinji.let-inc.net | jinjiLsystem/web ／ jinji-l-system | `let_hub`（staff 以上。`HUB_MIN_ROLE` で絞り込み可）＋ /settings/users | Postgres | staff |
 | サクパスBPO 管理システム | bpo.let-inc.net | let-incjp/sakupassbpo ／ sakupassbpo | `let_hub`（`/hub` で同じメールの登録ユーザーのセッションを発行）＋通常ログイン（クライアント・ワーカー） | Postgres（Neon） | manager |
 | 名刺管理 | meishi.let-inc.net | let-incjp/meishiLsystem ／ meishi-lsystem | `let_hub`（staff 以上・`meishi` のチェック）＋共通パスワード `APP_PASSWORD` | Postgres（Neon）・Vercel Blob | staff |
+| ゲンバキャリア 管理画面 | www.genbacareer.jp/admin | eijiyoshikawa/genbacareer ／ ゲンバキャリアの Vercel プロジェクト | チケット引き継ぎ（ハブの `/sso/genbacareer` → `POST /api/admin/hub-login`。`let_hub` は使わない）＋従来のメール + パスワード | Postgres（Supabase） | exec |
 | Internal Console | GitHub Pages | agents/console | なし（リンクのみ） | 静的 | staff |
 | LP ファクトリー（ハブ外） | *.aigrowthx.pro | let-incjp/lp-factory ／ lp-factory | なし（公開） | sites/*.json（masterAI「LP を作る」から生成） | — |
 
 ## 共通の仕組み
 
 - **共通ログイン**: ハブでログイン → 初回パスワード変更後に `let_hub`（HMAC-SHA256、`HUB_SESSION_SECRET`、Domain `.let-inc.net`、payload は email/name/role/期限）を発行。各アプリは同じ秘密で検証するだけで、ユーザー DB を持たない
+- **独自ドメインへの引き継ぎ（2026-12-04 追加）**: ゲンバキャリア（`genbacareer.jp`）には `let_hub` が届かないので、ハブが 60 秒有効・1 回限りの署名つきチケット（HMAC-SHA256、専用の `GENBACAREER_SSO_SECRET`、宛先 `genbacareer-admin`）を発行し、ブラウザの POST で渡す。ゲンバキャリアは検証して自分の管理者セッション（12 時間）を発行する。上の図の画像（PNG）は 2026-10-22 時点のままで、この経路は Mermaid の図と下の表にだけ反映している
 - **役割**: `exec` ＞ `manager` ＞ `staff`。ハブの「見られる項目」でさらに絞れる。人材紹介は staff 以上を通し、exec→管理者・CA・RA、それ以外→CA・RA を既定として `/settings/users` で個別指定。運用管理は `/ops/staff` の登録で担当者になる
 - **メンバー管理**: `/admin/members`（役員のみ）。設定ファイルの役員 3 名は固定だが「編集できるようにする」で DB に取り込める（DB が優先）
-- **秘密の所在**: `HUB_SESSION_SECRET`（ハブ＋8 プロジェクト共通。2026-10-23 に sakupassbpo・meishi-lsystem を追加）、`HUB_PASSWORD_HASHES`（設定ファイル役員のパスワード）、`HUB_DATABASE_URL`（メンバー DB）。各アプリ固有: `CRON_SECRET`（slack-let / sales-cockpit）、`RECRUIT_INTAKE_KEY`・`LP_FACTORY_GITHUB_TOKEN`・`MK_AGENDA_TRIGGER_KEY`（masterai）、`VERCEL_TOKEN`（lp-factory の GitHub Secret）
+- **秘密の所在**: `HUB_SESSION_SECRET`（ハブ＋8 プロジェクト共通。2026-10-23 に sakupassbpo・meishi-lsystem を追加）、`HUB_PASSWORD_HASHES`（設定ファイル役員のパスワード）、`HUB_DATABASE_URL`（メンバー DB）、`GENBACAREER_SSO_SECRET`（ハブ＋ゲンバキャリアの 2 プロジェクトだけで共有。`HUB_SESSION_SECRET` とは別の値）。各アプリ固有: `CRON_SECRET`（slack-let / sales-cockpit）、`RECRUIT_INTAKE_KEY`・`LP_FACTORY_GITHUB_TOKEN`・`MK_AGENDA_TRIGGER_KEY`（masterai）、`VERCEL_TOKEN`（lp-factory の GitHub Secret）
 
 ## 関連ドキュメント
 
@@ -115,3 +122,4 @@ flowchart TB
 - オーナー手順: `docs/OWNER_TASKS_2026-10-20.md`
 - 実物確認チェックリスト: `docs/MARKETING_OPS_CHECKLIST_2026-10-21.md`
 - ハブの実装: `hub/README.md`
+- ゲンバキャリア側の受け口: `eijiyoshikawa/genbacareer` の `docs/hub-login.md`
