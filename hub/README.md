@@ -5,7 +5,7 @@
 - 本番 URL: https://hub.let-inc.net （Vercel プロジェクト `let-hub`、Root Directory `hub`）
 
 - 計画・全体設計: [`/docs/HUB_INTEGRATION_PLAN.md`](../docs/HUB_INTEGRATION_PLAN.md)
-- 対象外: ゲンバキャリア（公開サービス・独自ドメインのため統合しない）
+- ゲンバキャリア（公開サービス・独自ドメイン）は共通 Cookie が届かないため、管理画面だけ「チケット引き継ぎ」で連携する（下記「ゲンバキャリア管理画面へのログイン」。2026-12-04 追加）
 
 ## 構成
 
@@ -22,6 +22,7 @@
 | `shared/verify-hub-session.edge.ts` | 各アプリへコピーする検証コード（Next.js middleware / Edge） |
 | `shared/verify_hub_session.py` | 各アプリへコピーする検証コード（Python 3.8+・標準ライブラリのみ。Flask / FastAPI / Django 向け） |
 | `app/api/me` | 自分のセッションと閲覧可能ダッシュボード（疎通確認用） |
+| `lib/genba-sso.ts` / `app/sso/genbacareer` | ゲンバキャリア管理画面へのログイン引き継ぎ（60 秒有効・1 回限りの署名つきチケットを POST で渡す） |
 
 ## セットアップ
 
@@ -60,6 +61,21 @@ Google ログインは任意。`AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` を設定
 ```bash
 npm run typecheck && npm test && npm run build
 ```
+
+## ゲンバキャリア管理画面へのログイン
+
+ゲンバキャリア（`genbacareer.jp`）は独自ドメインなので、`Domain=.let-inc.net` の共通 Cookie が届かない。そこで次の流れで引き継ぐ。
+
+1. ハブのカード「ゲンバキャリア 管理画面」→ `/sso/genbacareer`（未ログインならログイン画面を経由して戻る）
+2. ハブが、そのメンバーにカードが出る条件（役員、または「ログインできるサイト」で `genbacareer` にチェック）を確かめ、**60 秒だけ有効・1 回だけ使える署名つきチケット**を発行する。判定にはログイン中のセッションではなく、発行のたびに読み直した最新のメンバー情報を使う（無効化・削除・権限を外した直後から発行されなくなる）
+3. ブラウザが POST で `https://www.genbacareer.jp/api/admin/hub-login` にチケットを渡す（URL に載せないので、アクセスログ・履歴・Referer に残らない）
+4. ゲンバキャリアが署名・宛先・期限・使用済みかを確かめ、管理者セッション（12 時間）を発行する
+
+- 秘密は専用の `GENBACAREER_SSO_SECRET`（ハブとゲンバキャリアの Vercel に同じ値）。`HUB_SESSION_SECRET` はゲンバキャリアに渡さない（公開サービス側の値が漏れても、社内ダッシュボードの共通 Cookie を偽造できないようにするため）
+- 入った人はゲンバキャリアの**管理者（全権限）**になる。閲覧だけの権限は無いので、「ログインできるサイト」に追加する相手は絞る
+- ハブでメンバーを無効にしても、発行済みのゲンバキャリアのセッションは最長 12 時間残る（ハブから取り消す手段が無いため、ゲンバキャリア側で短く切っている）
+- ゲンバキャリア側の実装・困ったときの対処: `eijiyoshikawa/genbacareer` の `docs/hub-login.md`
+- チケットの形式を変えるときは、両リポジトリのテストにある固定値（同じチケット文字列）を一緒に直す（`tests/genba-sso.test.ts`）
 
 ## 各ダッシュボードを共通ログインに対応させる手順
 
