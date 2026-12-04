@@ -18,5 +18,7 @@ declare module "next-auth/jwt" {
     role?: Role;
     allow?: string[] | null;
     mustChange?: boolean;
+    /** メンバー情報を最後に確かめた時刻（unix 秒）。lib/member-status.ts */
+    refreshedAt?: number;
   }
 }

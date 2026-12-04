@@ -58,3 +58,33 @@ export async function findMember(
   if (rec) return rec.active ? { email: rec.email, name: rec.name, role: rec.role, allow: rec.allow, mustChangePassword: rec.mustChangePassword } : null;
   return resolveMember(e, fallbackName);
 }
+
+/** ログイン中のメンバーを確かめ直した結果。unknown = DB を読めず判断できなかった */
+export type MemberCheck = { status: "active"; member: Member } | { status: "revoked" } | { status: "unknown" };
+
+/**
+ * ログイン済みのメンバーが「いまも有効か」を確かめる（Node 専用）。findMember との違いは、
+ * 「無効化・削除された（revoked）」と「DB を読めなかった（unknown）」を区別すること。
+ * revoked はログインを切る。unknown は切らない（DB の一時的な障害で全員をログアウトさせない）。
+ */
+export async function checkMember(
+  email: string | null | undefined,
+  fallbackName?: string | null,
+  opts: { cached?: boolean } = {},
+): Promise<MemberCheck> {
+  const e = normalizeEmail(email);
+  if (!e) return { status: "revoked" };
+  const { findMemberRecord, findMemberRecordCached } = await import("./member-store");
+  let rec: Awaited<ReturnType<typeof findMemberRecordCached>>;
+  try {
+    rec = await (opts.cached ? findMemberRecordCached(e) : findMemberRecord(e));
+  } catch {
+    return { status: "unknown" };
+  }
+  if (rec) {
+    if (!rec.active) return { status: "revoked" };
+    return { status: "active", member: { email: rec.email, name: rec.name, role: rec.role, allow: rec.allow, mustChangePassword: rec.mustChangePassword } };
+  }
+  const member = resolveMember(e, fallbackName);
+  return member ? { status: "active", member } : { status: "revoked" };
+}
