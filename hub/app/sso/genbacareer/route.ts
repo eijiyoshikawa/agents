@@ -41,7 +41,7 @@ export async function GET(): Promise<Response> {
   }
 
   // セッションの内容ではなく、いまのメンバー情報で判定する（DB を直接読む。キャッシュは使わない）。
-  // ハブのセッションは最長 30 日残り、無効化・削除されたメンバーでも中身が書き換わらない。
+  // セッションの内容は最長 5 分古いことがある（無効化・権限変更の反映は 5 分ごと。lib/member-status.ts）。
   // 公開サービスの管理者権限を渡す場面なので、発行のたびに「いまも有効か・いまも権限があるか」を確かめる。
   const user = await findMember(sessionUser.email);
   if (!user || user.mustChangePassword) return html(FORBIDDEN_PAGE, 403);

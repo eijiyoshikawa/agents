@@ -1,15 +1,36 @@
-import NextAuth from "next-auth";
-import { NextResponse } from "next/server";
+import NextAuth, { type NextAuthConfig, type NextAuthRequest } from "next-auth";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { authConfig } from "./auth.config";
 import { HUB_COOKIE, buildSession, hubCookieOptions, signHubSession, ttlSeconds, verifyHubSession } from "@/lib/hub-session";
+import { MEMBER_STATUS_PATH, revalidateToken } from "@/lib/member-status";
 import { isRole } from "@/lib/roles";
-
-const { auth } = NextAuth(authConfig);
 
 const PUBLIC_PATHS = ["/login"];
 
-export default auth(async (req) => {
+/**
+ * Edge 用の設定に「メンバーがいまも有効か」の確認を足す。
+ * ここでは DB を読めないので、5 分ごとに Node 側（MEMBER_STATUS_PATH）へ問い合わせる。
+ * 無効化・削除されていれば null を返し、next-auth がセッション Cookie を消す（下の処理が未ログインとして扱う）。
+ * セッション Cookie を書き戻せるのは middleware だけなので、確認と破棄はここで行う。
+ */
+function edgeAuthConfig(origin: string): NextAuthConfig {
+  return {
+    ...authConfig,
+    callbacks: {
+      ...authConfig.callbacks,
+      async jwt(params) {
+        const token = (await authConfig.callbacks?.jwt?.(params)) ?? params.token;
+        if (params.user) return token;
+        return revalidateToken(token, { origin });
+      },
+    },
+  };
+}
+
+async function handle(req: NextAuthRequest, _event: NextFetchEvent): Promise<Response> {
   const { pathname } = req.nextUrl;
+  // middleware 自身からの問い合わせ（Cookie なし）。認証は署名で行うので、ログイン判定を通さずルートへ渡す
+  if (pathname === MEMBER_STATUS_PATH) return NextResponse.next();
   const user = req.auth?.user;
   const authed = Boolean(user?.email && isRole(user?.role));
   // ハブのログインが切れている（ログアウト・期限切れ）のに共通 Cookie が残っていたら、ここで消す。
@@ -68,7 +89,12 @@ export default auth(async (req) => {
     res.cookies.set(HUB_COOKIE, token, { ...hubCookieOptions(), maxAge: ttl });
   }
   return res;
-});
+}
+
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
+  const { auth } = NextAuth(edgeAuthConfig(req.nextUrl.origin));
+  return auth(handle)(req, event);
+}
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|robots.txt).*)"],

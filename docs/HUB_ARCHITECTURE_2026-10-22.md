@@ -112,6 +112,7 @@ flowchart TB
 - **共通ログイン**: ハブでログイン → 初回パスワード変更後に `let_hub`（HMAC-SHA256、`HUB_SESSION_SECRET`、Domain `.let-inc.net`、payload は email/name/role/期限）を発行。各アプリは同じ秘密で検証するだけで、ユーザー DB を持たない
 - **独自ドメインへの引き継ぎ（2026-12-04 追加）**: ゲンバキャリア（`genbacareer.jp`）には `let_hub` が届かないので、ハブが 60 秒有効・1 回限りの署名つきチケット（HMAC-SHA256、専用の `GENBACAREER_SSO_SECRET`、宛先 `genbacareer-admin`）を発行し、ブラウザの POST で渡す。ゲンバキャリアは検証して自分の管理者セッション（12 時間）を発行する。上の図の画像（PNG）は 2026-10-22 時点のままで、この経路は Mermaid の図と下の表にだけ反映している
 - **役割**: `exec` ＞ `manager` ＞ `staff`。ハブの「見られる項目」でさらに絞れる。人材紹介は staff 以上を通し、exec→管理者・CA・RA、それ以外→CA・RA を既定として `/settings/users` で個別指定。運用管理は `/ops/staff` の登録で担当者になる
+- **無効化・削除の反映（2026-12-04 修正）**: ハブは 5 分ごとに「いまも有効なメンバーか」を確かめ、無効化・削除されていればハブのログインを切って `let_hub` も消す（middleware → `/api/session/member-status` に署名つきで問い合わせ。DB を読めない間は切らない）。発行済みの `let_hub` は、本人がハブを開かない限り期限（既定 7 日）まで各ダッシュボードで有効。詳しくは `hub/README.md` の「メンバーを無効化・削除したとき」
 - **メンバー管理**: `/admin/members`（役員のみ）。設定ファイルの役員 3 名は固定だが「編集できるようにする」で DB に取り込める（DB が優先）
 - **秘密の所在**: `HUB_SESSION_SECRET`（ハブ＋8 プロジェクト共通。2026-10-23 に sakupassbpo・meishi-lsystem を追加）、`HUB_PASSWORD_HASHES`（設定ファイル役員のパスワード）、`HUB_DATABASE_URL`（メンバー DB）、`GENBACAREER_SSO_SECRET`（ハブ＋ゲンバキャリアの 2 プロジェクトだけで共有。`HUB_SESSION_SECRET` とは別の値）。各アプリ固有: `CRON_SECRET`（slack-let / sales-cockpit）、`RECRUIT_INTAKE_KEY`・`LP_FACTORY_GITHUB_TOKEN`・`MK_AGENDA_TRIGGER_KEY`（masterai）、`VERCEL_TOKEN`（lp-factory の GitHub Secret）
 

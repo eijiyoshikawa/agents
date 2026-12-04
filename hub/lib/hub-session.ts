@@ -82,26 +82,30 @@ export async function signHubSession(s: HubSession, secret: string = getHubSecre
   return signJson(s, secret);
 }
 
-export async function verifyHubSession(
-  token: string | null | undefined,
-  secret: string = getHubSecret(),
-  now: number = Math.floor(Date.now() / 1000),
-): Promise<HubSession | null> {
+/** signJson の逆。署名が合えば中身を返す（期限や宛先の確認は呼び出し側で行う）。合わなければ null */
+export async function verifyJson(token: string | null | undefined, secret: string): Promise<unknown> {
   if (!token) return null;
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return null;
   try {
     const key = await hmacKey(secret);
     const ok = await crypto.subtle.verify("HMAC", key, b64urlDecode(sig), enc.encode(payload));
-    if (!ok) return null;
-    const s = JSON.parse(new TextDecoder().decode(b64urlDecode(payload))) as Partial<HubSession>;
-    if (s.v !== 1 || typeof s.email !== "string" || typeof s.exp !== "number" || !isRole(s.role)) return null;
-    if (s.apps !== undefined && (!Array.isArray(s.apps) || !s.apps.every((a) => typeof a === "string"))) return null;
-    if (s.exp <= now) return null;
-    return s as HubSession;
+    return ok ? JSON.parse(new TextDecoder().decode(b64urlDecode(payload))) : null;
   } catch {
     return null;
   }
+}
+
+export async function verifyHubSession(
+  token: string | null | undefined,
+  secret: string = getHubSecret(),
+  now: number = Math.floor(Date.now() / 1000),
+): Promise<HubSession | null> {
+  const s = ((await verifyJson(token, secret)) ?? {}) as Partial<HubSession>;
+  if (s.v !== 1 || typeof s.email !== "string" || typeof s.exp !== "number" || !isRole(s.role)) return null;
+  if (s.apps !== undefined && (!Array.isArray(s.apps) || !s.apps.every((a) => typeof a === "string"))) return null;
+  if (s.exp <= now) return null;
+  return s as HubSession;
 }
 
 /** Set-Cookie 用の属性。HUB_COOKIE_DOMAIN が設定されていれば親ドメインに共有する。 */

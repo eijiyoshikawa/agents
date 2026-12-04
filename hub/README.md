@@ -14,7 +14,8 @@
 | `auth.config.ts` / `auth.ts` | Auth.js v5。メール + パスワード（scrypt）。Google ログインは OAuth クライアントを設定した場合のみ有効（任意） |
 | `lib/password.ts` / `lib/login-limiter.ts` | パスワード検証（`HUB_PASSWORD_HASHES`）と失敗回数制限（IP 単位 10 回 / 15 分） |
 | `scripts/hash-password.mjs` | パスワードからハッシュを生成（`node scripts/hash-password.mjs <email>`） |
-| `middleware.ts` | 未ログインを `/login` へ。ログイン済みなら `let_hub` Cookie を発行・延長 |
+| `middleware.ts` | 未ログインを `/login` へ。ログイン済みなら `let_hub` Cookie を発行・延長。5 分ごとに「いまも有効なメンバーか」を確かめ、無効化・削除されていればログインを切る |
+| `lib/member-status.ts` / `app/api/session/member-status` | 上の確認の中身。middleware（Edge）は DB を読めないので、Node 側のルートに署名つきで問い合わせる（下記「メンバーを無効化・削除したとき」） |
 | `lib/hub-session.ts` | `let_hub` の署名・検証（HMAC-SHA256、Web Crypto） |
 | `lib/members.ts` / `lib/roles.ts` | メンバー解決と役割（`exec` > `manager` > `staff`） |
 | `lib/dashboards.ts` / `config/dashboards.json` | 遷移先一覧。URL は env 優先、役割で表示を絞る |
@@ -45,6 +46,16 @@ Google ログインは任意。`AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` を設定
 - 保存先: Postgres（`HUB_DATABASE_URL`。masterAI の Ops と同じ Neon `let-ops` を共有してよい）。テーブルは初回利用時に自動作成（`lib/migrate.ts`）。手元で `npm run hub:migrate` を実行しても同じ。SQL を追加したら `npm run hub:sync-schema`
 - 保存先が無い間は、下記の設定ファイル＋環境変数の役員だけがログインできる
 - 共通 Cookie（let_hub）は初回のパスワード変更が終わるまで発行しない
+
+### メンバーを無効化・削除したとき
+
+- 新しいログインは、その場でできなくなる
+- **ログイン中の人も、最長 5 分でハブのログインが切れる**（2026-12-04 修正。それまでは最長 30 日残っていた）。ハブは 5 分ごとに「いまも有効なメンバーか」を確かめ、無効化・削除されていればセッション Cookie と共通 Cookie（let_hub）の両方を消す。役割・「ログインできるサイト」・氏名の変更、パスワード再発行（要変更）も同じ間隔で反映される
+- **発行済みの共通 Cookie（let_hub）は、本人がハブを開かない限り、期限まで各ダッシュボードで使える**（既定 7 日 = `HUB_SESSION_TTL_SECONDS`）。各ダッシュボードは Cookie の署名と期限だけを見ていて、ハブに問い合わせないため。ハブを一度でも開けば、その時点で消える。すぐに止めたいときの手段は次の 2 つ
+  - `HUB_SESSION_TTL_SECONDS` を短くしておく（例: 3600 = 1 時間）。ハブを開くたびに延長されるので、ふだんの使い勝手は「しばらく使わないとハブのログイン画面を経由する」程度の変化
+  - `HUB_SESSION_SECRET` を作り直す（全ダッシュボードと同時に差し替え）。全員の共通 Cookie が無効になる。緊急用
+- DB を読めない間（障害時）はログインを切らない。全員が締め出されるのを防ぐためで、約 1 分おきに確かめ直す。このとき Vercel のログに `[hub] メンバーの有効確認` で始まる警告が出る
+- 設定ファイル（`config/members.json`）の役員は、DB で無効にされない限り影響を受けない
 
 ## メンバー・役割・パスワードの管理
 
