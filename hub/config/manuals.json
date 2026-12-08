@@ -1,0 +1,12 @@
+{
+  "_comment": "全メンバーに表示する社内ルール・マニュアルへのリンク。ダッシュボードと違い、役割やメンバー管理の「ログインできるサイト」に関係なく、ハブにログインした全員のトップに出す。url は env（urlEnv）優先、無ければ defaultUrl。https で始まらない URL は表示しない。",
+  "manuals": [
+    {
+      "key": "ai-manual",
+      "title": "AI運用マニュアル",
+      "desc": "LETでのAIの使い方・必ず守る鉄則・初期設定・GitHubリポジトリの全体像と管理ルール（全社共通）",
+      "urlEnv": "HUB_URL_AI_MANUAL",
+      "defaultUrl": "https://claude.ai/artifact/GZkMSZ4kFsD7LxHkknyYMq"
+    }
+  ]
+}

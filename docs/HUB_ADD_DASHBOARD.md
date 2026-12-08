@@ -169,6 +169,14 @@ def hub_user(request: Request) -> dict:
 - [ ] `docs/HUB_ARCHITECTURE_*.md` の図と一覧表に追記した
 - [ ] 旧ログイン（あれば）を消す日を決めた
 
+## 5-2. 社内ルール・マニュアルのリンク（全員に出す）
+
+マニュアルのように「役割やサイト権限に関係なく、ログインした全員に見せたいリンク」は、ダッシュボードではなく `agents/hub/config/manuals.json` に追加する。トップの「社内ルール・マニュアル」欄に新しいタブで開くリンクとして出る。
+
+- `dashboards.json` に入れると、メンバー管理でサイトを個別に選んだ人には出なくなるため、分けている
+- URL は `https://` で始まるものだけ表示する。差し替えは Vercel `let-hub` の環境変数（例 `HUB_URL_AI_MANUAL`）でもできる
+- 2026-12-08 に「AI運用マニュアル」を追加
+
 ## 6. Claude Code に頼むときの一言
 
 > 「`<システム名>`（リポジトリ `<owner/repo>`、`<技術>`、URL `<xxx.let-inc.net>`、役割 `<staff|manager|exec>`）を経営ハブに **B（共通ログイン）** で連携して。dashboards.json 追加・検証コード・middleware・ドキュメント更新まで。HUB_SESSION_SECRET のコピーと DNS は私がやる／代行して」
