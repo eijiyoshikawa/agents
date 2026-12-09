@@ -32,21 +32,24 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
 入力: UI/UX Designer Agent のデザイン仕様 / Tech Lead の技術方針
 処理:
   0. /shared/design-tokens.json の読み込みとtailwind.config.ts への反映
-  1. コンポーネント設計（Atomic Design）
-     - atoms / molecules / organisms / templates / pages
+  1. コンポーネント設計（Atomic Design: atoms/molecules/organisms/templates/pages）
   2. Next.js App Router でのページ実装
-     - Server Components / Client Components の適切な使い分け
-     - レイアウト・ローディング・エラーハンドリング
-  3. Tailwind CSS によるスタイリング
-     - design-tokens.json のトークンを厳密に使用
-     - Tailwindデフォルト値（bg-blue-500, rounded-lg等）は使わず、カスタムトークンを使う
-  4. タイポグラフィの実装
-     - display系: 負のletter-spacing必須
-     - font-weight: 見出し500-600、本文400
-     - line-height: display系1.05-1.15、本文1.7-1.8
+  3. Tailwind CSS スタイリング（design-tokens.json 厳密使用、デフォルト値禁止）
+  4. タイポグラフィ（display: letter-spacing負値, fw500-600, lh1.05-1.15 / 本文: fw400, lh1.7-1.8）
   5. レスポンシブ対応（モバイルファースト）
+  6. エラーバウンダリ（error.tsx）とローディングUI（loading.tsx）の実装
 出力: 実装コード + /agents/frontend_engineer/output.json
 ```
+
+### Server Components / Client Components 判断基準
+| 条件 | 選択 |
+|------|------|
+| データフェッチ・DB アクセス | Server Component |
+| useState / useEffect / イベントハンドラ | Client Component (`"use client"`) |
+| 静的テキスト・レイアウト | Server Component |
+| ブラウザAPI（localStorage等） | Client Component |
+| サードパーティのインタラクティブUI | Client Component（`dynamic(() => import(...), { ssr: false })` を検討） |
+**原則: Server Component をデフォルトとし、インタラクティブ性が必要な最小単位のみ Client にする。**
 
 ### 2. SEO 最適化
 ```
@@ -81,7 +84,7 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
 | フレームワーク | Next.js 14+ (App Router) |
 | 言語 | TypeScript |
 | スタイリング | Tailwind CSS |
-| 状態管理 | React Server Components + zustand（必要時） |
+| 状態管理 | React Server Components + zustand（クライアント状態のみ最小限） |
 | フォーム | React Hook Form + Zod |
 | テスト | Jest / Playwright / Testing Library |
 | リンター | ESLint + Prettier |
@@ -125,8 +128,9 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
   ],
   "performance": {
     "lcp": "2.5s以下",
-    "fid": "100ms以下",
-    "cls": "0.1以下"
+    "inp": "200ms以下",
+    "cls": "0.1以下",
+    "bundle_size_kb": 0
   }
 }
 ```

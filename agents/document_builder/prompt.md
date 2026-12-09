@@ -161,22 +161,7 @@
     "step2_body_design": "confirmed",
     "step3_template_insert": "confirmed"
   },
-  "output_v2": {
-    "format": "html_to_pdf",
-    "vercel_url": "https://project-name.vercel.app",
-    "pdf_url": "",
-    "pptx_url": "",
-    "sections_count": 15,
-    "features": [
-      "font_size_toggle",
-      "sidebar_toc",
-      "editable_pptx",
-      "landscape_16_9_pdf",
-      "auto_logo_placement",
-      "responsive",
-      "vercel_deploy"
-    ]
-  },
+  "output_v2": { "format": "html_to_pdf", "vercel_url": "", "pdf_url": "", "pptx_url": "" },
   "revision_history": []
 }
 ```

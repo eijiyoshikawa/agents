@@ -75,7 +75,21 @@ CSS変数、インラインスタイル、クラス名から色情報を抽出�
 4. **アイコン**:
    - スタイル（線画/塗り）、サイズ、色
 
-### Step 6: セクション別デザインノート
+### Step 6: ダークモード・テーマ検出
+サイトのダークモード対応状況を解析:
+- `prefers-color-scheme: dark` メディアクエリの有無
+- テーマ切替トグルの有無（class `dark` / `data-theme` 属性）
+- ダークモード時のカラーパレット（背景・テキスト・アクセント）
+- CSS変数によるテーマ管理の有無
+
+### Step 7: コントラスト・WCAG準拠チェック
+主要な色の組み合わせでコントラスト比を計算:
+- 本文テキスト vs 背景: WCAG AA基準 4.5:1 以上を確認
+- 大文字テキスト(h1-h3) vs 背景: 3:1 以上を確認
+- ボタンテキスト vs ボタン背景
+- 基準未達の組み合わせは `contrast_issues` として記録（Builderが改善再現時の参考にする）
+
+### Step 8: セクション別デザインノート
 各セクションのビジュアル的な特徴を記録する:
 - 背景処理（色/画像/グラデーション/動画）
 - テキスト色（背景に応じた変化）
@@ -166,6 +180,17 @@ CSS変数、インラインスタイル、クラス名から色情報を抽出�
     "border_radius_system": "small: 4px, medium: 8px, large: 12px, xl: 24px",
     "shadow_style": "subtle | medium | dramatic | none",
     "decorative_elements": ["斜めセクション区切り", "ドットパターン背景", "グラデーションオーバーレイ"]
+  },
+  "dark_mode": {
+    "supported": false,
+    "toggle_mechanism": "none | class-based | media-query-only",
+    "dark_palette": null,
+    "css_variable_theming": false
+  },
+  "contrast_check": {
+    "body_text_ratio": 12.6,
+    "passes_wcag_aa": true,
+    "contrast_issues": []
   },
   "sections_design": [
     {

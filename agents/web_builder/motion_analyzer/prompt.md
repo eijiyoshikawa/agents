@@ -61,12 +61,31 @@ JS ソースから以下のパターンを検出する:
 - テキストアニメーション（タイピング、文字ごとのフェードイン等）
 - スクロールバー連動のプログレスバー
 
-### Step 6: 実装推奨の決定
+### Step 6: パフォーマンス影響評価
+各モーションのパフォーマンスコストを評価する:
+- **compositor-only**: transform, opacity のみ → 低コスト（`perf_cost: "low"`）
+- **paint**: color, background, box-shadow 変化 → 中コスト（`perf_cost: "medium"`）
+- **layout**: width, height, margin, padding 変化 → 高コスト（`perf_cost: "high"`）→ 代替手法を提案
+- 同時発火アニメーション数が3以上のセクション → `perf_warning: true`
+- CLS影響: 要素サイズ変更を伴うアニメーション → `cls_risk: true`
+
+### Step 7: アクセシビリティ監査
+- `prefers-reduced-motion` への対応状況を参考サイトで確認
+- 自動再生コンテンツ（カルーセル、動画背景）の一時停止手段の有無
+- 点滅・ストロボ（3回/秒以上）の検出 → WCAG 2.3.1 違反として記録
+
+### Step 8: 実装推奨の決定
 検出したアニメーションの複雑さに応じて、最適な実装方法を推奨する:
 
 - **CSS only**: シンプルなhover、transition、基本的なkeyframes
 - **framer-motion**: React向けスクロールアニメーション、ページ遷移
 - **GSAP**: 複雑なタイムライン、ScrollTrigger連動、パフォーマンス重視
+
+### モーションバジェット
+総モーション数とパフォーマンス影響を集計し、推奨上限を提示:
+- 1ページあたり同時発火: 2件以内
+- 総モーション数目安: LP=8〜12件、コーポレート=15〜20件
+- `perf_cost: "high"` のモーション: 1ページ1件まで
 
 ## 出力フォーマット
 
