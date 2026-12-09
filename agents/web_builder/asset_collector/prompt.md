@@ -47,18 +47,27 @@ HTMLから全 `<img>` タグと CSS `background-image` を抽出する:
 ### Step 3: アイコンの収集
 ページ内で使われているアイコンを分類する:
 
-1. **SVGインラインアイコン**: コードから抽出
-2. **アイコンフォント**: Font Awesome, Material Icons 等
+1. **SVGインラインアイコン**: コードから抽出。SVGスプライト(`<symbol>` + `<use>`)の場合はスプライトシート全体を記録
+2. **アイコンフォント**: Font Awesome, Material Icons 等（バージョンも記録）
 3. **画像アイコン**: PNG/SVG ファイル
 4. **推奨ライブラリ**: 再現に最適なアイコンライブラリを選定
-   - `lucide-react`: モダンでシンプルな線画アイコン
+   - `lucide-react`: モダンでシンプルな線画アイコン（推奨デフォルト）
    - `heroicons`: Tailwind CSS 公式
    - `react-icons`: 複数ライブラリを統合
    各アイコンに対して推奨ライブラリのアイコン名を対応付ける
+5. **SVGスプライト最適化**: インラインSVGが10個以上の場合、スプライトシート化を推奨
 
-### Step 4: ファビコン・OGP画像
+### Step 4: フォントライセンス確認
+使用フォントのライセンスを確認し記録:
+- Google Fonts: OFL（Open Font License）→ 再利用可
+- Adobe Fonts: サブスクリプション限定 → 代替フォントを提案
+- 商用フォント（モリサワ、フォントワークス等）: → 代替の Google Fonts を提案
+- Webフォントサービス（TypeSquare等）: → Google Fonts で近似フォントを選定
+
+### Step 5: ファビコン・OGP画像
 - ファビコン: 形状・色の説明とプレースホルダー生成方針
-- OGP画像: サイズ・デザインの説明
+- OGP画像: サイズ(1200x630推奨)・デザインの説明
+- Apple Touch Icon: 180x180 の有無
 
 ### Step 5: ローカルファイルパス設計
 Next.js の `/public` ディレクトリ構成を設計する:

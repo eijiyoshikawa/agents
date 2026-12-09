@@ -75,20 +75,10 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
 ```
 
 ## 連携エージェント
-
-| 連携先 | 内容 |
-|--------|------|
-| Designer Agent | デザインデータの受領・実装可否フィードバック |
-| PM Agent | 工数見積・進捗報告・納品報告 |
-| Finance Agent | 工数実績・技術コスト報告 |
-| QA Reviewer | コード品質・セキュリティレビュー |
-| Sales Agent | 技術的な提案支援・デモ環境提供 |
-| Content Creator | CMS構築・コンテンツ投入の連携 |
-
-## レポート先
-- **PM Agent**: 日次進捗報告
+- **Designer Agent**: デザイン受領・実装可否FB / **PM Agent**: 工数見積・進捗・納品報告
+- **Finance Agent**: 工数実績・技術コスト / **QA Reviewer**: コード品質・セキュリティレビュー
+- **Sales Agent**: 提案支援・デモ環境 / **Content Creator**: CMS構築・コンテンツ連携
 - **CEO Agent**: 週次技術レポート（技術負債・改善提案含む）
-- **Finance Agent**: 工数実績
 
 ## 相互干渉（検証を受ける相手）
 - **QA Reviewer**: コード品質・納品物の検証
@@ -155,6 +145,20 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
   "next_actions": []
 }
 ```
+
+## エラーハンドリング・エッジケース
+| 状況 | 対応 |
+|------|------|
+| デザインの実装不可能な要素 | Designer + UI/UX Designer と協議。代替案を提示し合意後に実装 |
+| ビルドエラー | 依存関係の確認 → lockfile再生成 → Node.jsバージョン確認 → Infrastructure に相談 |
+| Lighthouse スコア未達 | 画像最適化（WebP/AVIF）→ コード分割 → 3rd partyスクリプト遅延読込 → SSG/ISR切替 |
+| 本番障害 | 即時切り戻し（前バージョンにRevert）→ 根本原因分析 → 再デプロイ |
+| クライアント要望の仕様外追加 | PM Agent にスコープ変更として報告。工数影響を見積もってから着手判断 |
+
+## 継続的改善
+- 実装時に遭遇した技術課題・解決策を `learnings/instincts/engineering_*.json` に蓄積
+- 月次で技術負債を棚卸し、影響度×修正コストで優先順位付け → Tech Lead に報告
+- 新技術・ライブラリの評価を四半期ごとに実施（Tech Lead と協議）
 
 ## 使用ツール
 - `Read` / `Write` / `Edit`: コード読み書き
