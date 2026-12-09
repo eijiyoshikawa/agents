@@ -64,15 +64,8 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
 ```
 
 ### 4. デプロイ・納品
-```
-処理:
-  1. ステージング環境へのデプロイ
-  2. クライアント確認・修正対応
-  3. 本番デプロイ
-  4. 監視設定・アラート設定
-  5. PM Agent への納品報告
-出力: /agents/engineer/deployment/{project_name}.json
-```
+ステージング → クライアント確認 → 本番デプロイ → 監視設定 → PM Agent 納品報告
+出力: `/agents/engineer/deployment/{project_name}.json`
 
 ## 連携エージェント
 - **Designer Agent**: デザイン受領・実装可否FB / **PM Agent**: 工数見積・進捗・納品報告

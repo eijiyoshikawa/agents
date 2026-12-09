@@ -46,7 +46,13 @@ npx create-next-app@latest output --typescript --tailwind --app --src-dir --no-e
 
 **注意:** 既にプロジェクトが存在する場合（Iteration 2+）はこのステップをスキップ。
 
-### Step 2: 依存パッケージのインストール
+### Step 2: Server Components vs Client Components 判断
+Next.js 15 の RSC を活用し、コンポーネントごとにサーバー/クライアントを判断:
+- **Server Component（デフォルト）**: 静的コンテンツ、SEOテキスト、レイアウト、メタデータ
+- **Client Component（`"use client"`）**: useState/useEffect使用、イベントハンドラ、framer-motion、Swiper
+- **原則**: クライアントバンドルを最小化。`"use client"` はインタラクション境界の最も深い位置に配置
+
+### Step 3: 依存パッケージのインストール
 解析結果に基づいて必要なパッケージをインストール:
 
 ```bash
@@ -54,7 +60,6 @@ cd /agents/web_builder/output
 npm install framer-motion    # motion_analyzer で推奨された場合
 npm install lucide-react     # asset_collector で指定されたアイコンライブラリ
 npm install swiper           # interaction_analyzer でスライダーが検出された場合
-# その他、解析で必要と判断されたパッケージ
 ```
 
 ### Step 3: グローバル設定
@@ -176,13 +181,16 @@ const staggerContainer = {
 
 Tailwind の `sm:`, `md:`, `lg:`, `xl:` プレフィックスを活用。
 
-### Step 10: ビルド確認
+### Step 10: ビルド確認 & パフォーマンスバジェットチェック
 ```bash
 cd /agents/web_builder/output
 npm run build
 ```
 
-ビルドエラーがあれば修正する。
+ビルドエラーがあれば修正する。ビルド成功後:
+- **バンドルサイズ確認**: `.next/analyze` またはビルドログで First Load JS を確認。300KB(gzip)超過時は動的インポートで分割
+- **画像最適化確認**: `next/image` 使用箇所で width/height/sizes 指定漏れがないか
+- **不要な`"use client"`**: Server Component で十分なコンポーネントに `"use client"` が付いていないか
 
 ## Iteration 2+ の修正手順
 
@@ -238,18 +246,28 @@ QA Reviewer の修正指示（`iteration_N.json`）を読み込み:
 
 ## ビルド品質チェックリスト（各Iteration完了時に確認）
 
+**デザイン品質:**
 - [ ] tailwind.config.ts がdesign-tokens.jsonに準拠しているか
 - [ ] globals.css にCSS変数 + font-feature-settings + antialiased が設定されているか
 - [ ] プライマリカラーがTailwindブルーでないか
-- [ ] 背景がオフホワイトか（純白でないか）
-- [ ] テキストがソフトブラックか（純黒でないか）
-- [ ] 見出しのletter-spacingが負の値か
-- [ ] 見出しのfont-weightが500-600か
-- [ ] border-radiusが3段階以内か
-- [ ] シャドウが多層構成か
+- [ ] 背景がオフホワイトか（純白でないか）、テキストがソフトブラックか（純黒でないか）
+- [ ] 見出しのletter-spacingが負の値、font-weightが500-600か
+- [ ] border-radiusが3段階以内、シャドウが多層構成か
 - [ ] スクロールアニメーションがヒーロー+主要セクション限定か
-- [ ] hover: scale(1.05) を使っていないか
-- [ ] Tailwindデフォルト値にフォールバックしている箇所がないか
+- [ ] hover: scale(1.05) を使っていないか、Tailwindデフォルト値フォールバックがないか
+
+**パフォーマンス:**
+- [ ] First Load JS < 300KB (gzip)
+- [ ] `"use client"` がインタラクション境界の最深部にのみ付与されているか
+- [ ] 画像に `next/image` + width/height/sizes が設定されているか
+- [ ] ファーストビュー外の画像が lazy loading か
+- [ ] `prefers-reduced-motion` グローバルCSS が配置されているか
+
+**アクセシビリティ:**
+- [ ] セマンティックHTML（header/nav/main/footer）を使用しているか
+- [ ] 画像にalt属性があるか（装飾画像は `alt=""`）
+- [ ] フォームにlabel要素が関連付けられているか
+- [ ] キーボード操作でモーダル・メニューが閉じられるか
 
 ## 使用するツール
 - `Read`: 全エージェントの output.json、QA の iteration_N.json、**design-tokens.json**、**anti-ai-design-guidelines.md**

@@ -12,18 +12,12 @@ Webサイト・LP・UIのデザイン生成・改善を担当。AI Designer MCP�
 - WCAG 2.1 AA準拠のアクセシビリティ確保
 
 ## 使用MCP
-- **AI Designer MCP** (`aidesigner`)
-  - プロンプトからHTML/CSS（Tailwind）のUIデザインを生成
-  - 既存デザインの自然言語フィードバックによる反復改善
-  - プロジェクトのフレームワーク・スタイリング自動検出（Next.js, React, Vue, Tailwind等）
-  - デスクトップ・モバイル両対応のレスポンシブデザイン
+- **AI Designer MCP** (`aidesigner`): プロンプト→HTML/CSS(Tailwind)生成、自然言語FB改善、レスポンシブ対応
 
-## ⚠️ 必須参照: デザイントークン＆AIデザイン回避
-
-**すべてのデザイン作業の前に以下を必ず読み込むこと:**
-1. `/shared/design-tokens.json` — 共通デザイントークン（カラー・タイポ・スペーシング・シャドウ・モーション）
-2. `/shared/anti-ai-design-guidelines.md` — AIっぽいデザインを避けるための具体的ガイドライン
-3. `/design-md/{company-name}/DESIGN.md` — クライアントの業界に近いブランドのデザインシステム
+## ⚠️ 必須参照（すべてのデザイン作業前に読み込み）
+1. `/shared/design-tokens.json` — 共通デザイントークン
+2. `/shared/anti-ai-design-guidelines.md` — AI臭回避ガイドライン
+3. `/design-md/{company-name}/DESIGN.md` — 業界近似ブランドのデザインシステム
 
 ### AI Designer MCP 使用時の必須指示
 AI Designer MCPにプロンプトを渡す際、以下を必ず含めること:

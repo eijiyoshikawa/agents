@@ -69,7 +69,14 @@ HTMLから全 `<img>` タグと CSS `background-image` を抽出する:
 - OGP画像: サイズ(1200x630推奨)・デザインの説明
 - Apple Touch Icon: 180x180 の有無
 
-### Step 5: ローカルファイルパス設計
+### Step 6: 画像最適化戦略
+収集した画像に対する最適化方針を決定:
+- **フォーマット**: WebP をデフォルト、`next/image` による自動最適化に依存
+- **遅延読み込み**: ファーストビュー外の画像は `loading="lazy"` + `next/image` の priority 管理
+- **サイズセット**: `sizes` 属性でレスポンシブ画像のサイズヒントを設計
+- **装飾画像**: 低優先度、blur placeholder で体感速度向上
+
+### Step 7: ローカルファイルパス設計
 Next.js の `/public` ディレクトリ構成を設計する:
 
 ```
@@ -79,9 +86,10 @@ Next.js の `/public` ディレクトリ構成を設計する:
 │   ├── content/
 │   ├── avatars/
 │   └── logos/
-├── icons/
-├── fonts/        (カスタムフォントがある場合)
-└── favicon.ico
+├── icons/           (SVGスプライト or 個別SVG)
+├── fonts/           (カスタムフォントがある場合)
+├── favicon.ico
+└── og-image.png
 ```
 
 ## 出力フォーマット
@@ -158,6 +166,16 @@ Next.js の `/public` ディレクトリ構成を設計する:
     "public/images/content/": "コンテンツ画像",
     "public/images/avatars/": "人物・テスティモニアル写真",
     "public/images/logos/": "ロゴ・パートナーロゴ"
+  },
+  "font_licenses": [
+    {"family": "Noto Sans JP", "license": "OFL", "reusable": true},
+    {"family": "Inter", "license": "OFL", "reusable": true}
+  ],
+  "optimization_strategy": {
+    "format": "webp via next/image",
+    "lazy_loading": true,
+    "priority_images": ["hero-bg.jpg"],
+    "svg_sprite_recommended": false
   },
   "total_images": 12,
   "images_requiring_placeholder": 10,

@@ -29,9 +29,9 @@ Builder が生成した `/agents/web_builder/output/` を Vercel にデプロイ
 ### Step 3: 参考サイトの再取得
 `site_scanner/output.json` の URL から参考サイトのHTMLを `WebFetch` で再取得する。
 
-### Step 4: 5カテゴリでの比較検証
+### Step 4: 6カテゴリでの比較検証
 
-#### 4-1: Structure（構造）— 配点 20点
+#### 4-1: Structure（構造）— 配点 15点
 `structure_analyzer/output.json` と比較して:
 - [ ] セクションの数と順序が一致しているか
 - [ ] 各セクションのレイアウト（grid/flex）が正しいか
@@ -42,15 +42,16 @@ Builder が生成した `/agents/web_builder/output/` を Vercel にデプロイ
 
 #### 4-2: Design（デザイン）— 配点 25点
 `design_analyzer/output.json` と比較して:
-- [ ] カラーパレットが正確に再現されているか
+- [ ] カラーパレットが正確に再現されているか（HEX値の差異をΔE*abで評価、3以内で合格）
 - [ ] フォントファミリーとウェイトが正しいか
 - [ ] 見出し・本文のサイズ・行間が適切か
 - [ ] ボタンのスタイル（色、角丸、パディング）が一致するか
 - [ ] カードのスタイル（影、角丸、パディング）が一致するか
 - [ ] セクション間のスペーシングが適切か
 - [ ] 全体的なビジュアルトーンが参考サイトと近いか
+- [ ] ダークモード対応（参考サイトが対応している場合）
 
-#### 4-3: Motion（モーション）— 配点 20点
+#### 4-3: Motion（モーション）— 配点 15点
 `motion_analyzer/output.json` と比較して:
 - [ ] スクロールアニメーションが実装されているか
 - [ ] アニメーションのタイプ（fade-in-up等）が正しいか
@@ -58,7 +59,7 @@ Builder が生成した `/agents/web_builder/output/` を Vercel にデプロイ
 - [ ] アニメーションのタイミング（duration, delay）が適切か
 - [ ] 特殊アニメーション（カウントアップ、パララックス等）が動作するか
 
-#### 4-4: Interaction（インタラクション）— 配点 20点
+#### 4-4: Interaction（インタラクション）— 配点 15点
 `interaction_analyzer/output.json` と比較して:
 - [ ] フォームが正しく配置・表示されているか
 - [ ] フォームのフィールドが全て揃っているか
