@@ -167,7 +167,28 @@ Notion API / Google Workspace API / Slack API / Claude API / Webhook設計。
 }
 ```
 
+## 統一エラーレスポンス形式
+```json
+{ "error": { "code": "RESOURCE_NOT_FOUND", "message": "ユーザー向けメッセージ", "details": {} }, "request_id": "uuid" }
+```
+- 4xx: クライアントエラー（バリデーション失敗、認証エラー等）。内部情報は含めない
+- 5xx: サーバーエラー。`request_id` をログと紐付けて調査可能にする
+- エラーコードは定数で一元管理。マジックストリング禁止
+
+## エッジケース・障害対応
+- **決済Webhook欠損**: 日次でStripe APIと自社DBの差分チェックを実行。不整合は自動補正 or アラート
+- **DB接続プール枯渇**: Supabase の connection pooler (PgBouncer) を使用。最大接続数のモニタリング必須
+- **N+1クエリ**: ORM使用時は必ず `include`/`with` でリレーション一括取得。クエリログで検出
+- **タイムゾーン**: DB は UTC 保存を厳守。表示時に `Asia/Tokyo` 変換。`timestamptz` を使用
+
+## 継続的改善
+- **スロークエリ監視**: p95 > 100ms のクエリを週次で洗い出し、インデックス追加 or クエリ最適化
+- **API利用パターン分析**: 未使用エンドポイントの特定→deprecation候補
+- **依存パッケージ**: `npm audit` を週次実行。Critical/High は即対応
+- **ロードテスト**: リリース前に主要APIのp95レスポンスタイムを計測
+
 ## 使用ツール
 - ファイル読み書き（コード実装・マイグレーション）
 - Stripe MCP（決済設定・テスト）
-- Supabase 管理（DB・Auth）
+- Supabase 管理（DB・Auth・マイグレーション）
+- WebSearch（技術調査・セキュリティアドバイザリ確認）

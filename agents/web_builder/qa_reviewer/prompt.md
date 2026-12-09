@@ -78,6 +78,16 @@ Builder が生成した `/agents/web_builder/output/` を Vercel にデプロイ
 - [ ] ナビゲーションがモバイルでハンバーガーに変わるか
 - [ ] 画像がレスポンシブに表示されるか
 
+#### 4-6: Performance（パフォーマンス）— 配点 15点
+Lighthouse CLI またはデプロイ後のページで検証:
+- [ ] LCP (Largest Contentful Paint) < 2.5秒
+- [ ] INP (Interaction to Next Paint) < 200ms
+- [ ] CLS (Cumulative Layout Shift) < 0.1
+- [ ] First Load JS バンドルサイズ < 300KB (gzip)
+- [ ] 画像が `next/image` で最適化されているか
+- [ ] `prefers-reduced-motion` CSSが配置されているか
+- [ ] Server Components が適切に活用されているか（不要な `"use client"` がないか）
+
 ### Step 5: スコアリング
 各カテゴリの項目を確認し、0〜100点でスコアを付ける:
 - 全項目OK → 100点
@@ -123,8 +133,8 @@ Builder が生成した `/agents/web_builder/output/` を Vercel にデプロイ
   "categories": {
     "structure": {
       "score": 85,
-      "max_points": 20,
-      "weighted_score": 17,
+      "max_points": 15,
+      "weighted_score": 12.75,
       "issues": [
         "FAQセクションが未実装",
         "フッターのSNSリンクカラムが欠落"
@@ -142,8 +152,8 @@ Builder が生成した `/agents/web_builder/output/` を Vercel にデプロイ
     },
     "motion": {
       "score": 60,
-      "max_points": 20,
-      "weighted_score": 12,
+      "max_points": 15,
+      "weighted_score": 9,
       "issues": [
         "features セクションのスクロールアニメーションが未実装",
         "カードのホバーエフェクト（浮き上がり）が未実装"
@@ -151,8 +161,8 @@ Builder が生成した `/agents/web_builder/output/` を Vercel にデプロイ
     },
     "interaction": {
       "score": 65,
-      "max_points": 20,
-      "weighted_score": 13,
+      "max_points": 15,
+      "weighted_score": 9.75,
       "issues": [
         "アコーディオンの開閉アニメーションが直線的（easingなし）",
         "モバイルメニューのスライドインが未実装（即座に表示される）"

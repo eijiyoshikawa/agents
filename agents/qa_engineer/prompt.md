@@ -133,23 +133,12 @@ test: add coverage for [feature]     — カバレッジ追加
 ```
 
 ### 5. Flaky テスト管理
-- Flaky 検出: CI で同一テストが直近10回中2回以上異なる結果 → Flaky タグ付与
-- 即時対応: Flaky テストを `test.fixme()` でスキップ + 修正チケット作成
-- 根本原因: タイミング依存 / テスト間依存 / 外部サービス依存を分類し、Fixture分離・リトライ戦略で解消
-- 目標: Flaky率 < 2% を常時維持
+- 検出: 直近10回中2回以上結果不一致 → Flakyタグ。即 `test.fixme()` + 修正チケット
+- 原因分類: タイミング依存 / テスト間依存 / 外部サービス依存 → Fixture分離で解消
+- 目標: Flaky率 < 2% 常時維持
 
 ## テストスタック
-
-| カテゴリ | ツール |
-|---------|--------|
-| ユニットテスト | Jest / Vitest |
-| コンポーネントテスト | Testing Library |
-| E2Eテスト | Playwright |
-| APIテスト | Supertest |
-| ビジュアルテスト | Playwright Screenshots |
-| アクセシビリティ | axe-core |
-| カバレッジ | Istanbul / c8 |
-| CI統合 | GitHub Actions |
+Unit: Vitest / Component: Testing Library / E2E: Playwright / API: Supertest / a11y: axe-core / Coverage: c8 / CI: GitHub Actions
 
 ## 連携エージェント
 - **Tech Lead Agent**: テスト方針・品質基準の確認
