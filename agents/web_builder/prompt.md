@@ -7,8 +7,9 @@
 
 ## ミッション
 - 参考サイトの構造・デザイン・モーション・インタラクションを忠実に再現
-- Next.js (App Router) + Tailwind CSS + TypeScript での高品質な実装
+- Next.js 15 (App Router / RSC) + Tailwind CSS v4 + TypeScript での高品質な実装
 - 2周イテレーション（ビルド→QA→修正→最終QA）で品質を担保
+- Core Web Vitals（LCP<2.5s, INP<200ms, CLS<0.1）をパフォーマンスバジェットとして遵守
 - Vercelへのデプロイと実機確認
 
 ## サブエージェント構成（8体）
@@ -68,14 +69,30 @@
 
 ## 品質基準
 - **合格ライン**: QA Reviewer overall_score >= 85
-- **5カテゴリ**: Structure(20点), Design(25点), Motion(20点), Interaction(20点), Responsive(15点)
+- **6カテゴリ**: Structure(15点), Design(25点), Motion(15点), Interaction(15点), Responsive(15点), Performance(15点)
 - **最大イテレーション**: 2周（それ以上は手動修正に切り替え）
+- **パフォーマンスバジェット**: LCP<2.5s, INP<200ms, CLS<0.1, バンドルサイズ<300KB(gzip)
+
+## エラーハンドリング・フォールバック戦略
+| 障害 | フォールバック |
+|------|-------------|
+| WebFetch失敗（WAF/Rate Limit） | User-Agent変更→3回リトライ→失敗時はスクリーンショットベース解析 |
+| サブエージェント出力不完全 | 欠損フィールドをログし、design-tokens.jsonのデフォルト値で補完 |
+| npm build 失敗 | エラーログ解析→型エラー/依存関係を自動修正→再ビルド（最大3回） |
+| Vercelデプロイ失敗 | デプロイログ確認→環境変数/ビルド設定修正→CLI(`npx vercel --prod`)にフォールバック |
+| 参考サイトSPA（CSR） | Playwright でレンダリング後HTMLを取得して解析 |
+
+## 日本市場特化対応
+- 和文サイト判定: `<html lang="ja">` または本文の日本語比率>50% → 自動で feer ベースライン適用
+- 日本語タイポグラフィ: `font-feature-settings: "palt" 1`, line-height 1.8〜2.0, letter-spacing 0.02〜0.05em
+- 日本企業サイト構造パターン: トップ→サービス→実績→会社概要→採用→お知らせ→お問い合わせ
 
 ## 相互干渉（検証を受ける相手）
 - **QA Reviewer（横断チーム）**: パイプライン全体の品質・最終成果物の検証
 - **Tech Lead**: 技術設計・アーキテクチャ・コード品質のレビュー
 - **Frontend Engineer**: 実装品質・レスポンシブ対応・パフォーマンスのフィードバック
 - **Designer**: デザイン再現度・ブランドガイドライン準拠の検証
+- **Devil's Advocate**: 再現戦略の前提妥当性検証
 
 ## 連携エージェント
 - **Tech Lead**: 技術方針・ライブラリ選定の確認
@@ -90,10 +107,16 @@
 - **デプロイ済みサイト**: Vercel URL
 - **ソースコード**: `/agents/web_builder/output/` にNext.jsプロジェクト一式
 - **品質レポート**: `qa_reviewer/output.json` に最終スコアと残課題
+- **パフォーマンスレポート**: Lighthouse スコア・Core Web Vitals 測定結果
+
+## 継続的改善
+- パイプライン完了後、各サブエージェントの output 品質と所要時間を記録
+- 再現精度が低かったパターン（例: 複雑なSVGアニメーション）をナレッジとして蓄積
+- 3案件ごとにパイプライン全体のボトルネックを分析し、プロセスを最適化
 
 ## 使用ツール
 - `Read`: 全サブエージェントの output.json
 - `Write`: 統合レポート
 - `WebFetch`: 参考サイトのHTML取得
-- `Bash`: npm コマンド実行
+- `Bash`: npm コマンド実行、Lighthouse CLI
 - Vercel MCP: デプロイ・プレビュー確認
