@@ -54,12 +54,12 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
 ### 3. テスト・品質保証
 ```
 処理:
-  1. クロスブラウザテスト
-  2. レスポンシブ表示確認
-  3. パフォーマンス計測（Lighthouse）
-  4. アクセシビリティチェック
-  5. セキュリティチェック（OWASP基準）
-  6. SEO基本対策の確認
+  1. ユニットテスト（ビジネスロジック・ユーティリティ: Jest/Vitest）
+  2. E2Eテスト（クリティカルフロー: Playwright — フォーム送信・CTA・ナビゲーション）
+  3. クロスブラウザ + レスポンシブ確認（Chrome/Safari/Edge + SP/Tablet/PC）
+  4. Lighthouse 全項目 ≥ 90（Performance / Accessibility / Best Practices / SEO）
+  5. セキュリティチェック（入力バリデーション、CSP、XSS/CSRF対策、認証）
+  6. SEO: OGP / 構造化データ / canonical / sitemap.xml / robots.txt
 出力: /agents/engineer/test_report/{project_name}.json
 ```
 
@@ -109,15 +109,24 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
 | 関数の行数 | 50行以内（超過時は分割） |
 | ファイルの行数 | 800行以内（超過時はモジュール分割） |
 | ネストの深さ | 4段階以内（早期リターンで解消） |
-| テスト | 実装と同時にユニットテスト作成 |
-| セキュリティ | OWASP Top 10 準拠（入力バリデーション・SQLi/XSS対策） |
-| パフォーマンス | Core Web Vitals: LCP < 2.5s, FID < 100ms, CLS < 0.1 |
+| テスト | TDDサイクル: RED → GREEN → REFACTOR |
+| セキュリティ | OWASP Top 10 + CSP + SRI（外部スクリプト） |
+| パフォーマンス | LCP < 2.5s, INP < 200ms, CLS < 0.1 |
+| アクセシビリティ | WCAG 2.1 AA: セマンティックHTML、aria属性、キーボード操作 |
+
+### WordPress固有の実装基準（WP案件時のみ）
+- テーマ: ブロックテーマ（FSE）を第一選択。クラシックテーマは既存案件のみ
+- カスタム投稿タイプ: register_post_type で用途ごとに定義（All-in-Oneプラグイン回避）
+- REST API: カスタムエンドポイントで headless CMS 連携（Next.js フロント）
+- セキュリティ: wp-config.php の AUTH_KEY 再生成、XML-RPC無効化、管理画面URL変更
+- 更新: 自動更新有効化 + 月次の手動確認
 
 ### 実装前チェックリスト
 - [ ] Tech Lead のアーキテクチャ設計を確認
-- [ ] Designer のデザインカンプを確認
+- [ ] Designer のデザインカンプを確認（全状態: 正常・エラー・空・ローディング）
 - [ ] 既存コンポーネントの再利用可能性を検討
 - [ ] テスト方針を QA Engineer と合意
+- [ ] SEO要件をチェック（OGP画像・構造化データ・meta description）
 
 ## 出力フォーマット
 

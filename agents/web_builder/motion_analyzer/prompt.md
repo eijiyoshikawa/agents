@@ -173,7 +173,24 @@ JS ソースから以下のパターンを検出する:
   "recommended_library": "framer-motion",
   "recommended_library_reason": "React/Next.js環境で最も統合しやすく、スクロールアニメーション・ページ遷移・ホバーエフェクトを統一的に扱える",
   "complexity_level": "medium",
-  "total_animation_count": 12
+  "total_animation_count": 12,
+  "motion_budget": {
+    "total_motions": 12,
+    "concurrent_max": 2,
+    "high_cost_count": 1,
+    "within_budget": true
+  },
+  "accessibility": {
+    "reduced_motion_supported": false,
+    "auto_play_pausable": true,
+    "flashing_detected": false
+  },
+  "perf_summary": {
+    "compositor_only_count": 8,
+    "paint_count": 3,
+    "layout_count": 1,
+    "cls_risk_items": []
+  }
 }
 ```
 

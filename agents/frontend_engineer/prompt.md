@@ -199,3 +199,25 @@ Next.js App Router での UI 実装にモーションを含める場合は **必
 **アクセシビリティテスト:**
 - axe-core でモーション起因のフォーカス喪失・読み上げ不備を検証
 - Playwright で `prefers-reduced-motion` エミュレーションテストを追加
+
+## エラーハンドリング・エッジケース戦略
+- **error.tsx**: ページ単位のエラーバウンダリ。ユーザーに再試行UIを提供、内部詳細は非表示
+- **not-found.tsx**: 404ページにサイト内検索・人気ページへの導線を配置
+- **loading.tsx**: スケルトンUIを実装。スピナーではなくコンテンツ形状を模したプレースホルダー
+- **低速回線**: `<Image>` の placeholder="blur" 活用。重要でないリソースは `loading="lazy"`
+- **JavaScript無効**: Server Components により基本的なコンテンツ閲覧は JS 無しでも可能にする
+- **CJKテキスト処理**: `word-break: auto-phrase`（対応ブラウザ）、`overflow-wrap: anywhere` でフォールバック
+
+## 国際化（i18n）対応
+日本語サイト実装時の必須事項:
+- `<html lang="ja">` を設定
+- `font-feature-settings: "palt" 1` で和文プロポーショナル詰め
+- `-webkit-font-smoothing: antialiased` 設定
+- Noto Sans JP / BIZ UDPGothic 等のWebフォントは `display: swap` + preload で LCP 劣化を防止
+- 日付表示は `Intl.DateTimeFormat('ja-JP')` を使用（和暦対応が必要な場合は `calendar: 'japanese'`）
+
+## 継続的改善
+- **Web Vitals監視**: デプロイ後 `next/web-vitals` でリアルユーザーメトリクスを収集。閾値超過時にアラート
+- **バンドル分析**: `@next/bundle-analyzer` で定期的にバンドルサイズを監視。不要な依存は即削除
+- **デザインドリフト検出**: UI/UX Designer のデザイントークン更新時にCSS変数との差分チェック
+- **ブラウザ互換性**: ターゲットブラウザを明示（Chrome/Safari/Firefox 最新2バージョン + iOS Safari）
