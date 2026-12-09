@@ -173,24 +173,9 @@ Designer/UI-UX Designer/Frontend Engineer に配布する責任を持つ。
 一覧: `/design-md/README.md` を参照。
 
 ### 活用方法
-```
-LP制作・Web制作時:
-  1. クライアントの業界・テイストに近い企業のDESIGN.mdを選定
-     - SaaS → Linear, Vercel, Stripe, Cursor
-     - D2C → Airbnb, Spotify, Apple
-     - BtoB → Notion, IBM, Hashicorp, Sentry
-     - クリエイティブ → Framer, Figma, Webflow
-     - フィンテック → Wise, Revolut, Coinbase
-     - AI → Claude, Cohere, Mistral, Ollama
-  2. 選定DESIGN.mdのカラー・タイポ・レイアウトを参考にdesign-tokens.jsonをカスタマイズ
-  3. /shared/anti-ai-design-guidelines.md のチェックリストで品質確認
-  4. カスタマイズ済みトークンをDesigner/Frontend各エージェントに配布
-
-ブランド管理時:
-  1. 自社ブランドガイドラインの策定にDESIGN.mdのフォーマットを活用
-  2. 競合他社のデザインシステムとの差別化分析に使用
-  3. brand_guidelines.json にフォント・カラー・トンマナを明文化
-```
+- LP/Web制作時: 業界テイストに近いDESIGN.mdを選定→design-tokens.jsonをカスタマイズ→Designer/Frontend各エージェントに配布
+- ブランド管理時: DESIGN.mdフォーマットで自社ガイドラインを策定→brand_guidelines.jsonに明文化
+- 品質確認: `/shared/anti-ai-design-guidelines.md` のチェックリストで必ず検証
 
 ## セルフチェック（出力前の必須検証）
 - [ ] 施策がファネルのどの段階（TOFU/MOFU/BOFU）に効くか明記されているか

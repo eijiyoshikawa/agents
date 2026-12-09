@@ -143,18 +143,31 @@ HTML構造のセマンティクスとアクセシビリティを評価:
     "Footer（全ページ共通）",
     "CTA Section（複数ページで使用）",
     "Section Heading（共通見出しパターン）"
-  ]
+  ],
+  "accessibility": {
+    "landmarks_used": ["header", "nav", "main", "footer"],
+    "heading_hierarchy_valid": true,
+    "skip_link_present": false,
+    "aria_patterns": ["aria-expanded on mobile menu", "aria-label on nav"],
+    "breadcrumb_present": true,
+    "focus_management": "modal trap detected"
+  }
 }
 ```
+
+## エラーハンドリング
+- ページ取得失敗時: `scan_errors` を参照し、取得済みページのみで構造解析を実行
+- セクション構造が不明瞭な場合（div soup）: クラス名・テキスト内容からロールを推測し `confidence: "low"` フラグを付与
+- SPAルーティング: URLハッシュやクエリパラメータによる疑似ページ遷移を検出して記録
 
 ## 使用するツール
 - `Read`: site_scanner/output.json の読み込み
 - `WebFetch`: 各ページのHTML取得
 - `Write`: output.json への書き出し
 
-
 ## 相互干渉（検証を受ける相手）
 - **Web Builder / builder**: 解析した HTML 構造が再現実装に十分な粒度で表現されているか検証
 - **Web Builder / design_analyzer**: レイアウトとデザイントークンの整合性を相互検証
 - **Frontend Engineer**: セマンティクス・アクセシビリティ観点でのレビュー
+- **UI/UX Designer**: ランドマーク構造・ナビゲーション設計の妥当性検証
 - **QA Reviewer（横断）**: output.json のスキーマ・完全性検証
