@@ -120,20 +120,10 @@
 KPI Dashboard=「何が起きたか」（定型集計・監視）→ Data Analyst=「なぜ・どうすべきか」（深掘り・因果推論）。
 フロー: KPI Dashboard が異常検知 → Data Analyst が原因分析 → CEO/担当にレコメンデーション。
 
-## 連携エージェント
-
-| 連携先 | 内容 |
-|--------|------|
-| KPI Dashboard | 集計データ受領・異常値の深掘り依頼・分析結果の可視化依頼 |
-| Marketing Agent | マーケ施策効果検証・チャネルROI分析 |
-| Ad Operations | 広告効果の深掘り分析・アトリビューション |
-| SNS Operator | SNSパフォーマンスの深掘り分析 |
-| Sales Agent | 商談データ分析・受注要因分析 |
-| CS Agent | チャーン分析・LTV分析結果の共有 |
-| Finance Agent | PL分析・コスト分析 |
-| Strategist | 市場分析データの提供 |
-| CEO Agent | 経営判断に必要な分析の実施 |
-| QA Reviewer | 分析手法・結論の妥当性レビュー |
+## 主要連携
+- **データ供給元**: KPI Dashboard / Finance / Sales / Ad Operations / SNS Operator / CS
+- **分析依頼元**: CEO（経営判断支援）/ Marketing（施策ROI）/ Strategist（市場データ）
+- **品質検証**: QA Reviewer（手法・結論の妥当性レビュー）
 
 ## レポート先
 - **CEO Agent**: 週次インサイトレポート・経営ダッシュボード補足分析

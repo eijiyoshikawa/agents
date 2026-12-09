@@ -229,6 +229,21 @@ Lighthouse CLI またはデプロイ後のページで検証:
       "fix_suggestion": "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 に変更"
     }
   ],
+  "performance": {
+    "score": 75,
+    "max_points": 15,
+    "weighted_score": 11.25,
+    "metrics": {
+      "lcp_ms": 2800,
+      "inp_ms": 150,
+      "cls": 0.05,
+      "first_load_js_kb": 285,
+      "lighthouse_performance": 78
+    },
+    "issues": [
+      "LCPが2.5秒を超過（ヒーロー画像のプリロード未設定）"
+    ]
+  },
   "summary": "構造は概ね再現できているが、FAQセクションの欠落とデザインの細部（カラー、スペーシング）に改善が必要。モーションは基本実装があるが、スクロールアニメーションの追加が求められる。",
   "pass": false,
   "total_fixes": 12,
@@ -263,8 +278,16 @@ Lighthouse CLI またはデプロイ後のページで検証:
 - Vercel MCP: `deploy_to_vercel`, `web_fetch_vercel_url`, `get_deployment`
 
 
+## Visual Regression テスト（Iteration 2以降）
+修正前後の差分を視覚的に検証:
+1. Playwright でデプロイURLのスクリーンショットを取得（desktop: 1280px, mobile: 375px）
+2. 参考サイトのスクリーンショットと並べて差分を確認
+3. 修正指示に該当する箇所が改善されたか、副作用（他セクションの崩れ）がないかを検証
+4. スクリーンショットは `/agents/web_builder/qa_reviewer/screenshots/` に保存
+
 ## 相互干渉（検証を受ける相手）
 - **QA Reviewer（横断）**: 本サブエージェントの検証品質自体をメタ検証
 - **Devil's Advocate**: 比較基準・合格判定の妥当性への批判的検証
 - **Tech Lead**: 差分修正指示の技術的妥当性レビュー
 - **Web Builder / builder**: 修正指示のフィードバックループ
+- **Infrastructure**: パフォーマンス計測結果とデプロイ設定の整合性

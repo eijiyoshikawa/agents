@@ -161,37 +161,16 @@ Unit: Vitest / Component: Testing Library / E2E: Playwright / API: Supertest / a
 - **Backend Engineer**: API実装のテスタビリティ・品質基準準拠検証
 
 ## 出力フォーマット
-
 ```json
 {
   "project_name": "プロジェクト名",
   "updated_at": "YYYY-MM-DD",
-  "test_summary": {
-    "total_tests": 0,
-    "passed": 0,
-    "failed": 0,
-    "skipped": 0,
-    "coverage": "80%"
-  },
-  "test_suites": [
-    {
-      "type": "unit|integration|e2e|security|performance",
-      "total": 0,
-      "passed": 0,
-      "failed": 0,
-      "duration": "0s"
-    }
-  ],
-  "bugs": [
-    {
-      "id": "BUG-001",
-      "severity": "critical|high|medium|low",
-      "status": "open|in_progress|resolved|verified",
-      "description": "バグの説明",
-      "steps_to_reproduce": "再現手順"
-    }
-  ],
-  "release_readiness": "go|no-go"
+  "test_summary": { "total_tests": 0, "passed": 0, "failed": 0, "skipped": 0, "coverage": "80%" },
+  "test_suites": [{ "type": "unit|integration|e2e|security|performance", "total": 0, "passed": 0, "failed": 0, "duration": "0s" }],
+  "bugs": [{ "id": "BUG-001", "severity": "critical|high|medium|low", "status": "open|in_progress|resolved|verified", "description": "...", "steps_to_reproduce": "..." }],
+  "release_readiness": "go|no-go",
+  "flaky_rate": "0%",
+  "go_nogo_checklist": { "coverage": true, "critical_bugs": 0, "flaky_rate_ok": true, "cwv_pass": true, "security_pass": true }
 }
 ```
 
