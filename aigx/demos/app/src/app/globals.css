@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* feer デザイントークン（和文B2Bの社内標準） */
+@theme inline {
+  --color-ink: #1a1a1a;
+  --color-cream: #fff9ef;
+  --color-brand: #3a5a87;
+  --color-brand-dark: #2c4768;
+  --color-surface: #fcfbfa;
+  --color-line: #e7e2d8;
+  --color-muted: #6b6b6b;
+  --color-civil: #9a5b13;
+  --color-estate: #2f6f5e;
+  --color-recruit: #7a3e8f;
+  --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html,
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* motion_key: grow-from-bottom（MOTION_30） */
+@keyframes growFromBottom {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.grow-in { animation: growFromBottom 0.3s var(--ease-standard) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
