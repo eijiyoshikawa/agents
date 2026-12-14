@@ -18,7 +18,7 @@ export default async function SecurityDemo() {
       <CryptoSection ctx={ctx} rows={rows} />
       <Card title="AIに送る前の伏せ字" id="mask">
         <p className="mb-3 text-sm text-muted">生成AIに顧客情報をそのまま入れるのは、よくある事故の入口です。送る前に自動で伏せ字にします。</p>
-        <MaskDemo initial={SAMPLE_INQUIRY} canUseAi={can(ctx.role, "use_ai")} />
+        <MaskDemo key={ctx.role} initial={SAMPLE_INQUIRY} canUseAi={can(ctx.role, "use_ai")} />
       </Card>
       <AuditSection ctx={ctx} />
       <IpSection ctx={ctx} />
