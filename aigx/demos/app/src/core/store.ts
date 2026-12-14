@@ -37,6 +37,13 @@ export function resetDemoData(key: string): void {
   root().data.delete(key);
 }
 
+/** 商談の前に、すべてのデモを初期状態（サンプル）に戻す。操作の記録は消さない */
+export function resetAllDemoData(): void {
+  const r = root();
+  r.data.clear();
+  r.settings.ipRestrictionDemo = false;
+}
+
 export function settings(): Settings {
   return root().settings;
 }

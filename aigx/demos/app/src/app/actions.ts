@@ -9,7 +9,7 @@ import { sessionCookieOptions } from "@/core/cookie";
 import { record, requireAction } from "@/core/guard";
 import { isRole, ROLE_LABEL } from "@/core/rbac";
 import { signSession } from "@/core/session";
-import { resetDemoData, settings } from "@/core/store";
+import { resetAllDemoData, settings } from "@/core/store";
 
 export async function setViewAs(formData: FormData) {
   const ctx = await requireAction();
@@ -54,10 +54,10 @@ export async function restoreAudit() {
   revalidatePath("/demo/security");
 }
 
-export async function resetDemo(formData: FormData) {
-  const ctx = await requireAction("edit");
-  const key = String(formData.get("key") ?? "");
-  resetDemoData(key);
-  record(ctx, "サンプルを初期状態に戻す", key, "");
-  revalidatePath(`/demo/${key}`, "layout");
+
+export async function resetAllDemos() {
+  const ctx = await requireAction("manage_security");
+  resetAllDemoData();
+  record(ctx, "すべてのデモを初期状態に戻す", "全デモ", "");
+  revalidatePath("/", "layout");
 }

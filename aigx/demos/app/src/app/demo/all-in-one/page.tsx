@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
-import { Badge, Card, Hidden, Table } from "@/components/ui";
+import { Badge, Card, Estimate, Hidden, Table } from "@/components/ui";
 import { man } from "@/core/format";
 import { record, requireCtx } from "@/core/guard";
 import { can } from "@/core/rbac";
@@ -74,6 +74,14 @@ export default async function AllInOne() {
       </div>
       <Card title="AIで「今週のまとめ」（社内会議用）">
         <SummaryButton key={ctx.role} canUseAi={can(ctx.role, "use_ai")} />
+      </Card>
+      <Card title="集計・会議資料の削減（目安）">
+        <Estimate items={[
+          { label: "月次の集計", value: "月 約6時間 → 約1時間", basis: "案件10件前後。Excelへの転記と粗利・入金の集計" },
+          { label: "会議資料", value: "週 約1時間 → 約15分", basis: "AIのまとめを確認して直すだけ" },
+          { label: "月にすると", value: "約8時間", basis: "上の2つの合計（社長・事務員）" },
+        ]} />
+        <p className="mt-2 text-xs text-muted">※実績ではなく、上記の前提で計算した目安です。</p>
       </Card>
     </Shell>
   );

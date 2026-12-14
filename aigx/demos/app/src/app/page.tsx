@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
-import { Card } from "@/components/ui";
+import { Card, btnGhost } from "@/components/ui";
+import { can } from "@/core/rbac";
+import { resetAllDemos } from "./actions";
 import { requireCtx } from "@/core/guard";
 import { DEMOS } from "@/demos/registry";
 
@@ -20,6 +22,12 @@ export default async function Home() {
           </Link>
         ))}
       </div>
+      {can(ctx.role, "manage_security") && (
+        <form action={resetAllDemos} className="mt-6 flex flex-wrap items-center gap-3 text-sm">
+          <button className={btnGhost}>デモのデータを最初に戻す</button>
+          <span className="text-xs text-muted">商談の前に押してください。前の商談で追加・変更したデータと、IP制限のデモ設定が初期状態に戻ります（操作の記録は残ります）。</span>
+        </form>
+      )}
     </Shell>
   );
 }
