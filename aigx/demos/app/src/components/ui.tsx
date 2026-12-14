@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function Card({ title, children, className = "", id, aside }: { title?: ReactNode; children: ReactNode; className?: string; id?: string; aside?: ReactNode }) {
   return (
-    <section id={id} className={`grow-in rounded-lg border border-line bg-white p-5 shadow-sm ${className}`}>
+    <section id={id} className={`grow-in min-w-0 rounded-lg border border-line bg-white p-5 shadow-sm ${className}`}>
       {(title || aside) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-base font-bold">{title}</h2>}
