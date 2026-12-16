@@ -20,15 +20,28 @@
 入力: Tech Lead のインフラ方針 / リポジトリ構成
 処理:
   1. Vercel プロジェクト設定
-     - 環境変数管理（本番/ステージング/開発）
-     - ドメイン・DNS 設定
+     - 環境変数管理（本番/ステージング/開発 — 環境ごとに分離）
+     - ドメイン・DNS 設定（CAA レコード含む）
      - ビルド設定の最適化
-  2. CI/CD パイプライン構築
-     - GitHub Actions ワークフロー設計
-     - 自動テスト → リント → ビルド → デプロイ
-     - プルリクエストごとのプレビューデプロイ
+     - Edge Functions / Serverless Functions の使い分け
+     - ignoreCommand 設定（不要なデプロイをスキップ）
+  2. CI/CD パイプライン構築（GitHub Actions）
+     - ワークフロー設計:
+       PR 作成時: lint → type-check → unit test → build → preview deploy
+       main マージ時: 全テスト → build → production deploy
+     - ビルドキャッシュ最適化
+       actions/cache で node_modules / .next/cache をキャッシュ
+       turbo の Remote Cache 活用（monorepo の場合）
+     - テスト並列化（matrix strategy / sharding）
+     - ビルド時間目標: < 3分（キャッシュ利用時）
   3. ブランチ戦略の実装
-     - main → 本番 / develop → ステージング / feature/* → プレビュー
+     - main → 本番（保護ブランチ: force push 禁止 / 必須レビュー）
+     - develop → ステージング
+     - feature/* → プレビュー（Vercel 自動プレビューデプロイ）
+  4. デプロイ安全策
+     - ロールバック手順の明文化（Vercel Instant Rollback 活用）
+     - デプロイ前のスモークテスト自動実行
+     - Feature Flags（Vercel Flags / 自前実装）による段階的リリース
 出力: /agents/infrastructure/output.json
 ```
 

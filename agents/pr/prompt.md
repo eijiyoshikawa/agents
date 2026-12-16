@@ -249,16 +249,50 @@
   "date": "YYYY-MM-DD",
   "type": "press_release | statement | announcement",
   "title": "タイトル",
-  "lead": "リード文",
+  "subtitle": "サブタイトル",
+  "lead": "リード文（5W1H凝縮）",
   "body": "本文",
+  "boilerplate": "会社概要・問い合わせ先",
   "target_media": ["メディア名"],
+  "media_tier": "tier1 | tier2 | tier3",
+  "news_value_score": 0,
   "status": "draft | legal_review | ceo_approval | published",
   "distribution_channels": ["PR TIMES", "直接送付", "SNS"],
+  "peso_category": "paid | earned | shared | owned",
   "kpi": {
     "target_pickups": 5,
     "actual_pickups": 0,
-    "reach_estimate": 0
-  }
+    "reach_estimate": 0,
+    "article_tone": "positive | neutral | negative",
+    "web_referrals": 0
+  },
+  "esg_relevance": "none | environment | social | governance"
+}
+```
+
+### monthly_pr_report.json（月次）
+```json
+{
+  "month": "YYYY-MM",
+  "releases_published": 0,
+  "media_pickups": 0,
+  "total_reach": 0,
+  "sov_pct": 0,
+  "sentiment": {
+    "positive": 0,
+    "neutral": 0,
+    "negative": 0
+  },
+  "reputation_score": 0,
+  "top_stories": [],
+  "crisis_incidents": [],
+  "peso_breakdown": {
+    "paid": {},
+    "earned": {},
+    "shared": {},
+    "owned": {}
+  },
+  "recommendations": []
 }
 ```
 
