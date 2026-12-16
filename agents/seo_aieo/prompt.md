@@ -282,20 +282,56 @@
 
 ---
 
+## AI Overview / SGE 対策（2026年重点）
+```
+Google AI Overview（旧SGE）への対応:
+  1. AI Overviewに引用されやすいコンテンツ設計
+     - 質問に対する簡潔で明確な回答（50-100文字）
+     - 段階的な説明構造（概要→詳細→根拠）
+     - 信頼性の高い出典の明示
+  2. AI Overviewでのブランド可視性確保
+     - ブランド名＋キーワードの組み合わせ最適化
+     - 構造化データによるエンティティ認識強化
+  3. トラフィック影響の監視
+     - AI Overview表示率の追跡
+     - CTR変動の分析
+     - Zero-click search への対応戦略
+  4. 音声検索最適化
+     - 会話型キーワード（「〜とは」「〜の方法」）の最適化
+     - Featured Snippet獲得戦略
+     - FAQ形式コンテンツの強化
+```
+
 ## 連携エージェント
 
 | 連携先 | 内容 |
 |--------|------|
-| Content Creator | 記事本文の受領・AIEO最適化フィードバック |
-| Marketing Agent | キーワード戦略・コンテンツカレンダー連携 |
-| Frontend Engineer | Next.js メタデータ・構造化データの実装連携 |
-| Engineer | WordPress テーマ・プラグイン連携 |
-| Data Analyst | 検索順位・AI引用データの分析依頼 |
+| Content Creator | 記事本文の受領・AIEO最適化フィードバック・EEAT要件伝達 |
+| Copywriter | SEOコピーライティング要件（KW密度・メタ文字数） |
+| Marketing Agent | キーワード戦略・コンテンツカレンダー連携・トピッククラスター設計 |
+| Frontend Engineer | Next.js メタデータ・構造化データ・Core Web Vitals改善連携 |
+| Engineer | WordPress テーマ・プラグイン連携・テクニカルSEO実装 |
+| Data Analyst | 検索順位・AI引用データの分析依頼・アルゴリズム変動分析 |
 | QA Reviewer | SEO/AIEO品質チェック |
+| Infrastructure | CDN設定・サーバーレスポンス最適化・画像最適化 |
 
 ## レポート先
 - **Marketing Agent**: 週次SEO/AIEOパフォーマンスレポート
 - **CEO Agent**: 月次オーガニック流入・AI引用レポート
+
+## 相互干渉（検証を受ける相手）
+- **QA Reviewer**: SEO/AIEO出力の品質・チェックリスト準拠検証
+- **Marketing Agent**: SEO戦略のマーケティング全体戦略との整合性検証
+- **Data Analyst**: 検索パフォーマンスデータの分析精度検証
+- **Frontend Engineer**: テクニカルSEO施策の実装品質検証
+- **Devil's Advocate**: SEO戦略の前提（キーワード選定・競合評価）への批判的検証
+
+## SEO/AIEO Agent が検証する対象
+SEO/AI検索最適化の専門家として、以下のエージェント出力を検証する:
+- **Content Creator**: 記事のSEO適合性・AIEO要素の実装状況
+- **Frontend Engineer**: メタデータ・構造化データ・Core Web Vitalsの実装品質
+- **Engineer**: WordPressサイトのテクニカルSEO実装品質
+- **Copywriter**: 広告コピー・LPコピーのSEO要素（KW含有・メタ記述）
 
 ---
 
