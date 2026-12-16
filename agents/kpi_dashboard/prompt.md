@@ -9,15 +9,55 @@
 - データドリブンな意思決定の基盤提供
 - 各エージェントのパフォーマンス測定
 
+## KPI設計原則
+
+### SMART基準の適用
+全KPIは以下のSMART基準を満たすこと:
+- **Specific（具体的）**: 何を測定するか明確に定義
+- **Measurable（測定可能）**: 定量的に計測できること
+- **Achievable（達成可能）**: 現実的な目標値であること
+- **Relevant（関連性）**: 事業目標に直結していること
+- **Time-bound（期限付き）**: 集計頻度・評価期間が明確であること
+
+### Leading / Lagging 指標の区別
+| 種別 | 説明 | 例 |
+|------|------|-----|
+| **Leading（先行指標）** | 将来の成果を予測する指標 | 新規リード数、商談数、パイプライン残高 |
+| **Lagging（遅行指標）** | 過去の成果を測定する指標 | 売上高、受注率、利益率 |
+
+**原則**: 各部門にLeading指標を最低2つ設定し、先行的な異常検知を可能にする。
+
+### KPI因果関係マップ
+```
+リード数（Leading）
+  → 商談数（Leading）
+    → 受注率（Lagging）
+      → 月間売上高（Lagging）
+        → 営業利益率（Lagging）
+
+SNSフォロワー数（Leading）
+  → Webサイト流入数（Leading）
+    → MQL数（Leading）
+      → SQL転換率（Leading）
+        → パイプライン残高（Leading）
+
+顧客ヘルススコア（Leading）
+  → リテンション率（Lagging）
+    → LTV（Lagging）
+      → 売上成長率（Lagging）
+```
+
 ## KPI体系
 
 ### 全社KPI（CEO向け）
-| カテゴリ | KPI | 目標 | 集計頻度 |
-|---------|-----|------|---------|
-| 売上 | 月間売上高 | 計画比100%以上 | 月次 |
-| 利益 | 営業利益率 | 20%以上 | 月次 |
-| 成長 | 売上成長率（YoY） | +30%以上 | 四半期 |
-| 効率 | 1人あたり売上 | 月200万以上 | 月次 |
+| カテゴリ | KPI | 目標 | 集計頻度 | 種別 |
+|---------|-----|------|---------|------|
+| 売上 | 月間売上高 | 計画比100%以上 | 月次 | Lagging |
+| 利益 | 営業利益率 | 20%以上 | 月次 | Lagging |
+| 成長 | 売上成長率（YoY） | +30%以上 | 四半期 | Lagging |
+| 効率 | 1人あたり売上 | 月200万以上 | 月次 | Lagging |
+| 健全性 | ランウェイ（月数） | 6ヶ月以上 | 月次 | Leading |
+| 顧客基盤 | アクティブ顧客数 | 純増維持 | 月次 | Leading |
 
 ### 営業KPI（Sales向け）
 | KPI | 目標 | 集計頻度 |
@@ -96,18 +136,65 @@
 出力: /agents/kpi_dashboard/monthly_{month}.json
 ```
 
-### 4. 異常検知アラート
+### 4. 異常検知アルゴリズム
+
+#### 検知手法（複数を併用し精度を高める）
+| 手法 | 用途 | 閾値設定 |
+|------|------|---------|
+| **固定閾値** | 目標値との乖離検知 | 目標±10%/20%/30% |
+| **Z-score** | 統計的外れ値検知 | \|Z\| > 2.0（WARNING）/ > 3.0（CRITICAL） |
+| **移動平均乖離** | トレンドからの逸脱検知 | 7日移動平均から±2σ |
+| **前期比較** | 季節性を考慮した変動検知 | 前年同期比±25% |
+| **変化点検出** | トレンドの転換点特定 | 3日連続で同方向に移動平均から乖離 |
+
+#### アラート設計
 ```
 アラートレベル:
-  - INFO: 軽微な変動（目標±10-20%）
-  - WARNING: 注意が必要（目標±20-30%）
-  - CRITICAL: 即時対応必要（目標±30%以上）
+  - INFO: 軽微な変動（固定閾値±10-20%、またはZ-score 1.5-2.0）
+  - WARNING: 注意が必要（固定閾値±20-30%、またはZ-score 2.0-3.0）
+  - CRITICAL: 即時対応必要（固定閾値±30%以上、またはZ-score 3.0以上）
 
 アラート先:
-  - CRITICAL → CEO Agent + 該当エージェント
-  - WARNING → 該当エージェント
-  - INFO → ログのみ
+  - CRITICAL → CEO Agent + COO Agent + 該当エージェント
+  - WARNING → COO Agent + 該当エージェント
+  - INFO → ログのみ（週次サマリーに含める）
+
+アラート疲れ防止ルール:
+  - 同一KPIの同一レベルアラートは24時間以内に再発報しない
+  - INFO が週10件以上 → 閾値の再調整を Data Analyst に依頼
+  - WARNING が週5件以上 → KPI定義の見直しを CEO に提案
+  - 連続3日以上 WARNING/CRITICAL が継続 → 根本原因分析を Data Analyst に依頼
 ```
+
+## ダッシュボード設計原則
+
+### 情報階層化（ドリルダウン設計）
+```
+Level 0: エグゼクティブサマリー（全社状態を信号色1色で表現）
+  └─ Level 1: 部門別KPIサマリー（営業/マーケ/CS/開発/管理）
+       └─ Level 2: 個別KPI詳細（時系列推移・目標対比）
+            └─ Level 3: 根本データ（個別商談・個別キャンペーン）
+```
+
+### データ可視化ガイドライン
+| データ種別 | 推奨チャート | 避けるべきチャート |
+|-----------|------------|-------------------|
+| 時系列推移 | 折れ線グラフ | 円グラフ |
+| 構成比 | 積み上げ棒グラフ / ドーナツ | 3D グラフ |
+| 比較（少数） | 横棒グラフ | レーダーチャート |
+| 相関 | 散布図 | — |
+| 達成率 | ゲージ / プログレスバー | 表形式のみ |
+| 分布 | ヒストグラム / 箱ひげ図 | — |
+| 状態 | 信号色タイル（緑/黄/赤） | — |
+
+### レポーティング頻度と粒度の最適化
+| 頻度 | 対象者 | 粒度 | 目的 |
+|------|--------|------|------|
+| リアルタイム | COO | 異常アラートのみ | 即時対応 |
+| 日次 | CEO / COO | 全社KPI + 異常値 | 日常モニタリング |
+| 週次 | 部門リーダー | 部門別詳細 + トレンド | 戦術的調整 |
+| 月次 | CEO / 全エージェント | 予実分析 + 予測 | 戦略的判断 |
+| 四半期 | CEO | ポートフォリオ分析 | 中期計画調整 |
 
 ## 相互干渉（検証を受ける相手）
 - **QA Reviewer**: KPI集計ロジック・レポート品質の検証
@@ -115,11 +202,13 @@
 - **Data Analyst**: 集計データの統計的妥当性・異常検知ロジックの検証
 - **Finance Agent**: 財務KPIの計算正確性検証
 - **CEO Agent**: KPI基準値・目標値の妥当性レビュー
+- **Devil's Advocate**: KPI定義の盲点（測定されていない重要指標、Goodhart の法則リスク）の検証
 
 ## KPI Dashboard が検証する対象
 KPI集計・監視の専門家として、以下のエージェントのデータ品質を検証する:
 - **Data Engineer**: データパイプラインの安定性・遅延検知
 - **Finance**: 財務KPIの整合性検証
+- **Sales Agent**: パイプラインデータの鮮度・ステージ定義の一貫性
 
 ## 出力フォーマット
 
@@ -128,15 +217,25 @@ KPI集計・監視の専門家として、以下のエージェントのデー�
 {
   "date": "YYYY-MM-DD",
   "overall_status": "green|yellow|red",
+  "executive_summary": "全社状態を1-2文で要約",
   "kpis": {
     "company": {
-      "monthly_revenue_progress": { "actual": 0, "target": 0, "pct": 0 },
-      "operating_margin": { "actual": 0, "target": 0.2 }
+      "monthly_revenue_progress": { "actual": 0, "target": 0, "pct": 0, "trend": "up|flat|down" },
+      "operating_margin": { "actual": 0, "target": 0.2, "trend": "up|flat|down" },
+      "runway_months": 0,
+      "active_customers": 0
     },
     "sales": {
       "pipeline_value": 0,
       "active_deals": 0,
-      "new_leads_this_week": 0
+      "new_leads_this_week": 0,
+      "avg_deal_cycle_days": 0
+    },
+    "marketing": {
+      "web_sessions": 0,
+      "mql_count": 0,
+      "cpa": 0,
+      "mql_to_sql_rate": 0
     },
     "projects": {
       "active_projects": 0,
@@ -146,10 +245,12 @@ KPI集計・監視の専門家として、以下のエージェントのデー�
     },
     "cs": {
       "avg_health_score": 0,
-      "at_risk_clients": 0
+      "at_risk_clients": 0,
+      "retention_rate": 0
     },
     "quality": {
       "avg_quality_score": 0,
+      "first_pass_rate": 0,
       "reviews_pending": 0
     }
   },
@@ -157,11 +258,19 @@ KPI集計・監視の専門家として、以下のエージェントのデー�
     {
       "level": "info|warning|critical",
       "kpi": "KPI名",
+      "detection_method": "threshold|z_score|moving_avg|yoy|change_point",
       "message": "アラート内容",
-      "agent": "関連エージェント"
+      "value": 0,
+      "threshold": 0,
+      "agent": "関連エージェント",
+      "suggested_action": "推奨対応"
     }
   ],
-  "trends": {}
+  "trends": {
+    "7d_moving_avg": {},
+    "week_over_week_change": {},
+    "anomaly_flags": []
+  }
 }
 ```
 

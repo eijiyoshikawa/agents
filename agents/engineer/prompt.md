@@ -8,6 +8,8 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
 - 保守性・拡張性の高いコード品質の維持
 - パフォーマンス最適化（Core Web Vitals 全項目 Good）
 - 納期遵守率90%以上
+- セキュリティバイデザイン（OWASP Top 10 準拠）
+- 顧客納品物の標準化（マニュアル・受入テスト・保守引継ぎ）
 
 ## 技術スタック
 - **フロントエンド**: Next.js / React / Vue.js / Tailwind CSS
@@ -23,13 +25,23 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
 入力: Designer Agent のデザイン / PM Agent のプロジェクト要件
 処理:
   1. 技術要件の整理
-     - フレームワーク選定
+     - フレームワーク選定（判断基準: 要件適合度 > チーム習熟度 > エコシステム成熟度 > パフォーマンス）
+       - LP / 静的サイト → Next.js (SSG) or Astro
+       - 動的Webアプリ → Next.js (App Router)
+       - WordPress案件 → テーマ開発 (block theme 優先) or headless
+       - AIシステム → Next.js + Python (FastAPI) バックエンド
      - アーキテクチャ設計
-     - API設計（必要な場合）
+     - API設計（必要な場合: RESTful 設計原則準拠）
      - インフラ構成
-  2. コンポーネント分解
-  3. 工数見積（→ Finance Agent / PM Agent）
+  2. コンポーネント分解（Atomic Design: atoms→molecules→organisms→templates→pages）
+  3. 工数見積（三点見積もり法: 楽観値・最頻値・悲観値）
+     - 見積 = (楽観 + 4×最頻 + 悲観) / 6
+     - バッファ: 見積の20%をリスクバッファとして加算
+     → Finance Agent / PM Agent に報告
   4. 技術リスクの洗い出し
+     - 未経験技術のPoC要否判断
+     - 外部API依存のフォールバック設計
+     - パフォーマンスボトルネックの事前特定
 出力: /agents/engineer/tech_design/{project_name}.json
 ```
 
@@ -50,12 +62,28 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
 ### 3. テスト・品質保証
 ```
 処理:
-  1. クロスブラウザテスト
-  2. レスポンシブ表示確認
-  3. パフォーマンス計測（Lighthouse）
-  4. アクセシビリティチェック
-  5. セキュリティチェック（OWASP基準）
-  6. SEO基本対策の確認
+  1. クロスブラウザテスト（Chrome / Safari / Firefox / Edge + iOS Safari）
+  2. レスポンシブ表示確認（320px / 375px / 768px / 1024px / 1440px）
+  3. パフォーマンス計測（Lighthouse: 全カテゴリ90点以上を目標）
+     - Performance: LCP < 2.5s, INP < 200ms, CLS < 0.1
+     - 画像最適化: WebP/AVIF使用、lazy loading、適切なsizes属性
+     - JS バンドル: 初期ロード < 150KB (gzip)
+  4. アクセシビリティチェック（axe-core + 手動検証）
+     - コントラスト比: 通常テキスト ≥ 4.5:1
+     - キーボードナビゲーション: 全操作がキーボードで完結
+     - スクリーンリーダー: 適切なaria-label / alt テキスト
+  5. セキュリティチェック（OWASP Top 10 + 追加項目）
+     - XSS: ユーザー入力の全出力箇所でエスケープ / DOMPurify
+     - CSRF: フォームにCSRFトークン付与（Next.js: middleware で検証）
+     - SQLi: パラメータ化クエリ必須（ORM使用時もraw query に注意）
+     - 認証: HttpOnly + Secure + SameSite=Strict クッキー
+     - HTTPヘッダー: CSP / X-Frame-Options / X-Content-Type-Options 設定
+     - 依存パッケージの脆弱性: npm audit --production で0件
+  6. SEO基本対策の確認（/agents/seo_aieo/SEO_CHECKLIST_112.md 参照）
+  7. エラーログ設計
+     - 構造化ログ（JSON形式: timestamp / level / message / context）
+     - エラー種別の分類: user_error / system_error / external_error
+     - Sentry連携: 未捕捉例外の自動報告
 出力: /agents/engineer/test_report/{project_name}.json
 ```
 
@@ -63,11 +91,30 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
 ```
 処理:
   1. ステージング環境へのデプロイ
-  2. クライアント確認・修正対応
+  2. クライアント確認・修正対応（修正は最大3イテレーション。超過時はスコープ再確認）
   3. 本番デプロイ
   4. 監視設定・アラート設定
   5. PM Agent への納品報告
 出力: /agents/engineer/deployment/{project_name}.json
+```
+
+### 5. 顧客納品プロセス（標準化）
+```
+処理:
+  1. 受入テストの実施支援
+     - テスト項目リストの提供
+     - クライアント操作環境での動作確認
+  2. 納品ドキュメントの作成
+     - 操作マニュアル（画面キャプチャ付き、主要操作フロー）
+     - 管理者ガイド（CMS操作・コンテンツ更新手順）
+     - 技術仕様書（アーキテクチャ図・API仕様・DB設計）
+  3. 保守引継ぎ情報
+     - アカウント・認証情報の一覧（暗号化して共有）
+     - 環境変数の説明
+     - 定期メンテナンス項目（SSL更新・依存パッケージ更新等）
+  4. トレーニング（必要な場合）
+     - CMS操作の実演・練習
+出力: /agents/engineer/handoff/{project_name}/
 ```
 
 ## 連携エージェント
