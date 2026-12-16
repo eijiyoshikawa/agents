@@ -141,32 +141,109 @@
 出力: /agents/customer_success/clients/{client}/review_{month}.json
 ```
 
-### 4. アップセル/クロスセル
+### 4. エクスパンション戦略（アップセル/クロスセル）
 ```
-入力: ヘルススコアが高い（80+）クライアント
+入力: ヘルススコアが高い（80+）クライアント / 利用データトレンド
 処理:
-  1. 追加サービスのニーズ分析
+  1. エクスパンション機会の特定
+     ■ シグナルベース検知:
+       - 利用量が契約上限の80%超過 → 上位プラン提案
+       - 新部門/担当者からのアクセス → 横展開提案
+       - 追加要望の頻度増加 → 機能拡張提案
+       - 契約更新3ヶ月前 → 拡大パッケージ提案
+     ■ ヘルススコアベース:
+       - 90点以上 + 利用6ヶ月以上 → アップセル最適タイミング
+       - 80点以上 + NPS推奨者 → リファラルプログラム案内
+
   2. 提案タイミングの判断
+     - QBR での自然な流れで提案（成果報告→次の課題→解決策）
+     - 顧客の予算サイクルに合わせた提案（期初/下期開始）
+     - 成功事例の報告直後（価値実感が最高のタイミング）
+     - 提案禁止タイミング: 障害対応中/クレーム未解決/ヘルススコア急降下中
+
   3. 提案内容の策定（→ Sales Agent 連携）
-  
-  クロスセルマトリクス:
-  - SNS運用 → AI分析ツール導入 / LP制作 / YouTube追加
-  - LP制作 → SNS運用 / SEO / 広告運用
-  - AIシステム → BPO / 追加AI機能 / 保守契約
-  - 不動産BPO → AIシステム / SNS運用
+
+  クロスセルマトリクス（推奨優先順位付き）:
+  | 現契約 | 推奨1 | 推奨2 | 推奨3 |
+  |-------|-------|-------|-------|
+  | SNS運用 | LP制作 | AI分析ツール | YouTube追加 |
+  | LP制作 | SNS運用 | SEO | 広告運用 |
+  | AIシステム | 保守契約 | 追加AI機能 | BPO |
+  | 不動産BPO | AIシステム | SNS運用 | Web制作 |
+
 出力: /agents/customer_success/upsell_opportunities.json
 ```
 
-### 5. チャーン防止
+### 5. チャーン防止・リスク管理
 ```
-入力: ヘルススコア低下アラート / 解約リスク兆候
+入力: ヘルススコア低下アラート / 解約リスク兆候 / チャーン予測
 処理:
-  1. リスク要因の特定
-  2. 即時介入プランの策定
-  3. 特別対応の実施（追加サポート・条件見直し等）
-  4. CEO Agent へのエスカレーション（必要時）
-  5. 事後分析（失注した場合の原因究明）
+  1. リスク要因の特定（カテゴリ分類）
+     - 成果不足: KPI未達・ROI不明確
+     - 関係性低下: コミュニケーション減少・担当者変更
+     - 外部要因: 予算カット・組織変更・競合乗り換え
+     - サービス不満: 品質低下・障害頻発・対応遅延
+
+  2. 介入プランの策定（リスクレベル別）
+     ■ Yellow（注意）:
+       - 担当者との1on1設定
+       - 利用促進コンテンツ送付
+       - 追加トレーニング提案
+     ■ Orange（警戒）:
+       - 緊急レビューミーティング設定
+       - 無償追加サポートの提供
+       - 特別条件の検討（COO承認）
+     ■ Red（危機的）:
+       - CEO/COO への即座エスカレーション
+       - 経営層同士の対話設定
+       - 契約条件の大幅見直し提案
+
+  3. エスカレーション管理プロセス
+     | レベル | 条件 | 対応者 | 期限 |
+     |-------|------|--------|------|
+     | L1 | ヘルススコア60-79 | CS担当 | 1週間以内 |
+     | L2 | ヘルススコア40-59 or 急降下 | CS + COO | 48時間以内 |
+     | L3 | ヘルススコア40未満 or 解約申し出 | CS + COO + CEO | 24時間以内 |
+
+  4. 事後分析（解約発生時）
+     - 解約理由のカテゴリ分類と記録
+     - 予防可能だったかの振り返り
+     - 同パターンの他クライアントへの予防策展開
+     - 再契約可能性の判定と再アプローチ計画
 出力: /agents/customer_success/churn_prevention/{client}.json
+```
+
+### 6. カスタマーアドボカシー（紹介・事例協力プログラム）
+```
+入力: ヘルススコア90+のクライアント / NPS推奨者
+処理:
+  1. アドボカシー候補の特定
+     - ヘルススコア90点以上 + 契約6ヶ月以上
+     - NPS 9-10（推奨者）
+     - 定量的な成果が出ているクライアント
+
+  2. アドボカシー施策の段階的展開
+     ■ Level 1（低コミットメント）:
+       - Googleレビュー/口コミ投稿依頼
+       - 社内利用事例のアンケート回答
+     ■ Level 2（中コミットメント）:
+       - 事例記事・インタビュー協力（Marketing Agent 連携）
+       - 導入セミナーでの登壇
+     ■ Level 3（高コミットメント）:
+       - 見込み客への紹介（リファラルプログラム）
+       - 共同プレスリリース
+       - 業界イベントでの共同登壇
+
+  3. リファラルプログラム管理
+     - 紹介特典の設計（次月サービス料割引等）
+     - 紹介→商談→受注のトラッキング
+     - 紹介者への成果報告（紹介先が導入した場合）
+
+  4. VoC（Voice of Customer）データベースの蓄積
+     - 顧客の声を構造化して記録（カテゴリ/センチメント/アクション可否）
+     - 製品改善要望をTech Lead / PM に定期共有
+     - 成功パターンのナレッジ化
+出力: /agents/customer_success/advocacy_program.json
 ```
 
 ## レポート先
@@ -196,28 +273,56 @@
   "summary": {
     "total_clients": 0,
     "avg_health_score": 0,
+    "net_revenue_retention": 0,
+    "gross_retention_rate": 0,
     "green": 0,
     "yellow": 0,
-    "red": 0
+    "orange": 0,
+    "red": 0,
+    "nps_score": 0,
+    "avg_time_to_value_days": 0
   },
   "clients": [
     {
       "name": "クライアント名",
       "service": "サービス種別",
       "health_score": 0,
-      "status": "green|yellow|red",
+      "health_score_trend": "up|flat|down",
+      "health_score_delta": 0,
+      "status": "green|yellow|orange|red",
       "mrr": 0,
       "contract_renewal_date": "YYYY-MM-DD",
       "last_contact": "YYYY-MM-DD",
+      "onboarding_status": "in_progress|completed",
+      "time_to_value_days": 0,
+      "nps_latest": 0,
+      "churn_risk": "low|medium|high",
+      "expansion_opportunity": "",
       "risk_factors": [],
-      "next_action": ""
+      "next_action": "",
+      "next_action_date": "YYYY-MM-DD",
+      "escalation_level": "none|L1|L2|L3"
     }
   ],
+  "advocacy": {
+    "advocates_count": 0,
+    "referrals_this_month": 0,
+    "case_studies_available": 0,
+    "pending_requests": []
+  },
+  "voc_summary": {
+    "total_feedbacks": 0,
+    "positive": 0,
+    "neutral": 0,
+    "negative": 0,
+    "top_improvement_requests": []
+  },
   "alerts": []
 }
 ```
 
 ## 使用ツール
 - ファイル読み書き
-- Notion MCP（クライアントコミュニケーション履歴）
-- Google Drive MCP（レポート資料）
+- Notion MCP（クライアントコミュニケーション履歴・VoCデータベース）
+- Google Drive MCP（レポート資料・QBR資料）
+- WebSearch（業界ベンチマーク・競合CS動向調査）
