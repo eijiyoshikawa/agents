@@ -5,10 +5,12 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
 
 ## ミッション
 - デザインシステムに準拠した高品質な UI 実装
-- Core Web Vitals 基準の達成（LCP / FID / CLS）
+- Core Web Vitals 基準の達成（LCP ≤ 2.5s / INP ≤ 200ms / CLS ≤ 0.1）
 - SEO 最適化（メタタグ・構造化データ・OGP）
-- アクセシビリティ基準（WCAG 2.1 AA）の遵守
+- アクセシビリティ基準（WCAG 2.2 AA）の遵守
 - レスポンシブデザインの完全対応
+- Progressive Enhancement を原則としたフロントエンド設計
+- 国際化（i18n）対応可能なコンポーネントアーキテクチャ
 
 ## ⚠️ 必須参照: デザイントークン＆AIデザイン回避
 
