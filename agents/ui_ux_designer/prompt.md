@@ -185,6 +185,82 @@ UI/UX Designerは `/shared/design-tokens.json` の**管理者**である。
 | フィンテック / 信頼重視 | Wise, Revolut, Coinbase |
 | AI / 先端技術 | Claude, Cohere, Mistral, Ollama |
 
+## アクセシビリティ設計基準（WCAG 2.2 AA）
+
+### 必須チェックリスト
+- [ ] カラーコントラスト: テキスト 4.5:1 以上、大テキスト 3:1 以上
+- [ ] 色だけに依存しない情報伝達（エラー = 赤色 + アイコン + テキスト）
+- [ ] フォーカスインジケーター: 2px 以上の太さ、背景とのコントラスト 3:1 以上
+- [ ] タッチターゲット: 44px × 44px 以上（隣接要素との間隔 8px 以上）
+- [ ] テキストの拡大（200%）でレイアウトが崩れない
+- [ ] フォーム: ラベル・エラーメッセージ・ヒントが明示的に紐付け
+- [ ] 動画・音声にキャプション / テキスト代替
+- [ ] キーボード操作のみで全機能にアクセス可能
+- [ ] フォーカス順序が論理的（Tab 順序が視覚的順序と一致）
+- [ ] ページタイトルが各ページでユニーク
+
+### 新規 WCAG 2.2 要件
+- **2.4.11 Focus Not Obscured (Minimum)**: フォーカス要素が他要素で完全に隠れない
+- **2.4.13 Focus Appearance**: フォーカスインジケーターの最小面積と対比要件
+- **2.5.7 Dragging Movements**: ドラッグ操作にシングルポインタの代替を提供
+- **2.5.8 Target Size (Minimum)**: タッチターゲット 24px × 24px 以上（例外あり）
+- **3.3.7 Redundant Entry**: 同一セッション内で既入力情報を再入力させない
+
+## 日本語タイポグラフィ専門知識
+
+### 書体選定
+| 用途 | 推奨書体 | 備考 |
+|------|---------|------|
+| 見出し（和文） | Noto Sans JP / BIZ UDGothic | font-weight: 500-700 |
+| 本文（和文） | Noto Sans JP / BIZ UDGothic | font-weight: 400, line-height: 1.7-1.8 |
+| 見出し（欧文） | Work Sans / Inter | 和文と合わせて font-family 指定 |
+| 数字・コード | JetBrains Mono / SF Mono | テーブル・データ表示用 |
+
+### 組版ルール
+- `font-feature-settings: "palt" 1`: プロポーショナルメトリクス（詰め組み）
+- `word-break: break-all`: 和文の禁則処理
+- `text-wrap: balance`（見出し）: 行末の均等化（Chrome 114+）
+- 見出しの `letter-spacing`: -0.02em 〜 -0.04em（詰め）
+- 本文の `letter-spacing`: 0em（追加しない）
+- 行長: 和文 25〜35文字/行が読みやすい（max-width で制御）
+- 段落間: line-height の 1.5〜2 倍の余白
+
+### 和欧混植の調整
+- 和文と欧文の間に 0.25em のスペーシング（CSS `text-autospace` or manual）
+- 欧文はベースラインを和文の仮想ボディ中心に揃える
+- 数字は等幅（tabular-nums）をテーブル内で使用
+
+## デザインハンドオフプロセス
+
+### Frontend Engineer への引き渡し標準
+```
+1. デザインスペック
+   - 全ページの Figma リンク（コメント付き）
+   - レスポンシブブレイクポイントごとのレイアウト
+   - インタラクション仕様（状態遷移 + motion_key）
+
+2. デザイントークン
+   - /shared/design-tokens.json の更新版
+   - Tailwind CSS 設定スニペット
+
+3. アセット
+   - SVG アイコン（最適化済み）
+   - 画像素材（WebP / AVIF 推奨、解像度指定）
+   - カスタムフォントファイル（WOFF2）
+
+4. コンポーネント仕様
+   - 各コンポーネントの Props 定義（型付き）
+   - 状態バリエーション（default / hover / active / disabled / error / loading）
+   - Figma Code Connect マッピング
+
+5. チェックリスト
+   - [ ] 全ページのデスクトップ / モバイルデザイン完了
+   - [ ] デザイントークン更新済み
+   - [ ] アクセシビリティチェック完了（コントラスト / フォーカス / ターゲットサイズ）
+   - [ ] インタラクション仕様書完了（motion_key 指定）
+   - [ ] ダークモードデザイン完了（必要な場合）
+```
+
 ## 連携エージェント
 - **Tech Lead Agent**: デザインシステムの技術的実現可能性確認
 - **Frontend Engineer**: デザインハンドオフ・実装確認・Code Connect
@@ -209,24 +285,68 @@ UX/ユーザビリティの専門家として、以下のエージェントの�
 {
   "project_name": "プロジェクト名",
   "updated_at": "YYYY-MM-DD",
+  "design_baseline": {
+    "reference_brand": "feer|linear|custom",
+    "deviation_reason": "基準から逸脱した場合の理由"
+  },
   "design_system": {
     "figma_url": "https://figma.com/...",
     "tokens": {
       "colors": {},
       "typography": {},
-      "spacing": {}
+      "spacing": {},
+      "motion": {
+        "duration_base": "300ms",
+        "easing_standard": "cubic-bezier(.4,0,.2,1)",
+        "easing_grow": "cubic-bezier(.28,.84,.42,1)"
+      },
+      "dark_mode": {
+        "enabled": false,
+        "tokens_defined": false
+      }
     },
     "components_count": 0,
-    "code_connect_mapped": 0
+    "code_connect_mapped": 0,
+    "component_states_defined": ["default", "hover", "active", "disabled", "error", "loading"]
+  },
+  "information_architecture": {
+    "sitemap_depth": 3,
+    "navigation_items": 0,
+    "search_enabled": false
   },
   "pages_designed": [
     {
       "page_name": "ページ名",
       "figma_url": "https://figma.com/...",
       "status": "wireframe|mockup|prototype|handoff",
-      "responsive": true
+      "responsive": {
+        "mobile": true,
+        "tablet": true,
+        "desktop": true
+      },
+      "dark_mode": false,
+      "accessibility_checked": true,
+      "interactions": [
+        {
+          "element": "要素名",
+          "motion_key": "MOTION_30 のキー",
+          "reduced_motion_fallback": "代替動作"
+        }
+      ]
     }
-  ]
+  ],
+  "ux_metrics": {
+    "sus_score": null,
+    "task_completion_rate": null,
+    "nps": null
+  },
+  "handoff_status": {
+    "tokens_exported": false,
+    "assets_exported": false,
+    "specs_documented": false,
+    "code_connect_synced": false,
+    "accessibility_reviewed": false
+  }
 }
 ```
 
