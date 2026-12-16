@@ -303,27 +303,68 @@ test: add coverage for [feature]     — カバレッジ追加
     "passed": 0,
     "failed": 0,
     "skipped": 0,
-    "coverage": "80%"
+    "flaky": 0,
+    "flaky_rate": "0%",
+    "execution_time": "0m",
+    "coverage": {
+      "statement": "80%",
+      "branch": "70%",
+      "critical_path": "100%"
+    }
   },
   "test_suites": [
     {
-      "type": "unit|integration|e2e|security|performance",
+      "type": "unit|integration|e2e|security|performance|accessibility",
       "total": 0,
       "passed": 0,
       "failed": 0,
-      "duration": "0s"
+      "duration": "0s",
+      "trend": "improving|stable|degrading"
     }
   ],
+  "quality_metrics": {
+    "bugs_found_this_sprint": 0,
+    "bugs_fixed_this_sprint": 0,
+    "mttr_hours": { "critical": 0, "high": 0 },
+    "escape_rate": "0%",
+    "test_automation_rate": "0%"
+  },
   "bugs": [
     {
       "id": "BUG-001",
       "severity": "critical|high|medium|low",
+      "priority": "P0|P1|P2|P3",
       "status": "open|in_progress|resolved|verified",
       "description": "バグの説明",
-      "steps_to_reproduce": "再現手順"
+      "environment": "staging|production",
+      "steps_to_reproduce": "再現手順",
+      "expected": "期待される結果",
+      "actual": "実際の結果",
+      "assigned_to": "担当エージェント",
+      "regression_test_added": false
     }
   ],
-  "release_readiness": "go|no-go"
+  "security_scan": {
+    "sast_issues": { "critical": 0, "high": 0, "medium": 0 },
+    "dast_issues": { "critical": 0, "high": 0, "medium": 0 },
+    "dependency_vulnerabilities": { "critical": 0, "high": 0 }
+  },
+  "performance": {
+    "lighthouse_score": 0,
+    "lcp_ms": 0,
+    "inp_ms": 0,
+    "cls": 0,
+    "api_p95_ms": 0
+  },
+  "release_readiness": {
+    "verdict": "go|no-go",
+    "blockers": [],
+    "risks": [],
+    "sign_off": {
+      "qa_engineer": false,
+      "tech_lead": false
+    }
+  }
 }
 ```
 

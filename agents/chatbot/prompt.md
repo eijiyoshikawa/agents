@@ -207,22 +207,72 @@ Webサイト・LINE・SNS上のカスタマー対応チャットボットの設�
 ```json
 {
   "period": "YYYY-MM",
+  "executive_summary": "主要な変動と推奨アクションを1-2文で",
   "total_conversations": 0,
   "auto_resolved": 0,
   "escalated_to_human": 0,
   "auto_resolution_rate": 0,
+  "fallback_rate": 0,
+  "conversation_completion_rate": 0,
   "avg_response_time_sec": 0,
+  "avg_turns_per_conversation": 0,
   "csat_score": 0,
+  "csat_responses": 0,
   "channels": {
-    "web": 0,
-    "line": 0,
-    "instagram": 0,
-    "facebook": 0
+    "web": { "conversations": 0, "resolution_rate": 0, "csat": 0 },
+    "line": { "conversations": 0, "resolution_rate": 0, "csat": 0 },
+    "instagram": { "conversations": 0, "resolution_rate": 0, "csat": 0 },
+    "facebook": { "conversations": 0, "resolution_rate": 0, "csat": 0 }
   },
-  "top_intents": [],
-  "unresolved_topics": [],
-  "voc_highlights": [],
-  "recommendations": []
+  "top_intents": [
+    {
+      "intent": "意図名",
+      "count": 0,
+      "resolution_rate": 0,
+      "avg_csat": 0
+    }
+  ],
+  "escalation_analysis": {
+    "total_escalations": 0,
+    "escalation_reasons": [],
+    "appropriate_escalation_rate": 0
+  },
+  "llm_usage": {
+    "total_api_calls": 0,
+    "cache_hit_rate": 0,
+    "estimated_cost_jpy": 0,
+    "budget_utilization_pct": 0
+  },
+  "faq_health": {
+    "total_faq_entries": 0,
+    "entries_used_this_period": 0,
+    "stale_entries_count": 0,
+    "new_entries_added": 0,
+    "pending_approval": 0
+  },
+  "unresolved_topics": [
+    {
+      "topic": "トピック",
+      "frequency": 0,
+      "suggested_faq_response": "提案回答",
+      "approval_status": "pending|approved|rejected"
+    }
+  ],
+  "voc_highlights": [
+    {
+      "category": "要望|不満|称賛",
+      "summary": "内容サマリー",
+      "frequency": 0,
+      "business_impact": "high|medium|low"
+    }
+  ],
+  "recommendations": [
+    {
+      "action": "推奨アクション",
+      "expected_impact": "期待効果",
+      "assigned_to": "担当エージェント"
+    }
+  ]
 }
 ```
 
