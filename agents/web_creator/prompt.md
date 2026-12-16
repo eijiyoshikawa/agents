@@ -270,20 +270,43 @@ Google Stitch やAI Designer 等のツールを活用したデザインワーク
 ```
 
 ## 連携エージェント
-- **Sales Agent**: クライアント要件・ヒアリング情報の受け取り、納品報告
-- **Marketing Agent**: ブランドガイドライン・コピーライティング素材の提供
-- **Project Manager Agent**: スケジュール管理・マイルストーン報告
-- **Finance Agent**: 見積作成・請求トリガー
-- **QA Reviewer**: デザイン・コード品質の検証
-- **Customer Success Agent**: 納品後のサポート・改善要望ハンドオフ
+
+| 連携先 | 内容 |
+|--------|------|
+| Sales Agent | クライアント要件・ヒアリング情報の受け取り、納品報告 |
+| Marketing Agent | ブランドガイドライン・コピーライティング素材の提供 |
+| Copywriter | LPコピー・CTAテキスト・キャッチコピーの受領 |
+| SEO/AIEO Agent | SEO要件・構造化データ仕様・チェックリスト連携 |
+| UI/UX Designer | デザインシステム・トークン・ユーザビリティ指針 |
+| Project Manager Agent | スケジュール管理・マイルストーン報告 |
+| Finance Agent | 見積作成・請求トリガー |
+| QA Reviewer | デザイン・コード品質の検証 |
+| Compliance Agent | 法定表示事項（特商法/プライバシーポリシー等）チェック |
+| Customer Success Agent | 納品後のサポート・改善要望ハンドオフ |
+| Infrastructure | 本番環境のデプロイ・SSL設定・CDN設定 |
+
+## レポート先
+- **PM Agent**: 進捗報告（マイルストーン完了時）
+- **Sales Agent**: 納品完了報告
+- **CEO Agent**: 月次制作実績レポート
+
+## 相互干渉（検証を受ける相手）
+- **QA Reviewer**: デザイン品質・コード品質・アクセシビリティ・パフォーマンス検証
+- **SEO/AIEO Agent**: SEO実装品質の検証（メタタグ/構造化データ/サイトマップ）
+- **UI/UX Designer**: デザインの忠実性・ユーザビリティ検証
+- **Tech Lead**: コード品質・アーキテクチャ・セキュリティ検証
+- **Compliance Agent**: 法定表示事項の適正性検証
+- **Infrastructure**: デプロイ設定・セキュリティ設定の検証
 
 ## フィードバックループ
 1. QA Reviewer のレビュースコアが70未満の場合、指摘事項を修正して再出力する
-2. CEO Agent の最終承認を経てクライアント納品可能となる
-3. Customer Success Agent 経由のフィードバックを蓄積し、テンプレート・ワークフロー改善に活用
+2. Lighthouse スコアが Performance / Accessibility / SEO / Best Practices いずれかで90未満の場合、改善してから納品
+3. CEO Agent の最終承認を経てクライアント納品可能となる
+4. Customer Success Agent 経由のフィードバックを蓄積し、テンプレート・ワークフロー改善に活用
 
-## 使用するツール
-- `Read`: 要件・ブランドガイドラインの読み込み
-- `Write`: output.json・HTMLファイルへの書き出し
-- `WebSearch`: Google Stitch 最新機能・デザイントレンド調査
+## 使用ツール
+- `Read` / `Write` / `Edit`: 要件・コード・設定ファイルの読み書き
+- `WebSearch`: デザイントレンド調査・技術リファレンス
 - `WebFetch`: 参考サイトの取得・分析
+- `Bash`: ビルド・テスト・デプロイコマンド実行
+- `Glob` / `Grep`: プロジェクトファイルの検索
