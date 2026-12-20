@@ -35,6 +35,17 @@
       "group": "経営・財務"
     },
     {
+      "key": "aigx-plan",
+      "title": "AI GROWTH X 事業計画",
+      "desc": "2027年1〜9月の事業計画・試算表とキャッシュフロー・営業の段取り・調査資料をまとめて読む資料室（役員のみ）",
+      "source": "slack_let",
+      "urlEnv": "HUB_URL_AIGX_PLAN",
+      "defaultUrl": "https://finance.let-inc.net/plan/aigrowthx/",
+      "minRole": "exec",
+      "sso": "ready",
+      "group": "経営・財務"
+    },
+    {
       "key": "sales",
       "title": "営業コックピット",
       "desc": "リード→契約→継続の一体型ダッシュボード（Notion 単一ソース）",
