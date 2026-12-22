@@ -4,6 +4,7 @@ import { DashboardCard } from "@/components/DashboardCard";
 import { Header } from "@/components/Header";
 import { dashboardsForMember, type Dashboard } from "@/lib/dashboards";
 import { hubDbConfigured } from "@/lib/db";
+import { listManuals } from "@/lib/manuals";
 import { ROLE_LABEL } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,8 @@ export default async function HomePage() {
   const ready = dashboards.filter((d) => d.sso === "ready").length;
   const planned = dashboards.filter((d) => d.sso === "planned").length;
   const groups = groupBy(dashboards);
+  // 社内ルール・マニュアルは役割やサイト権限に関係なく全員に出す
+  const manuals = listManuals();
   let index = 0;
 
   return (
@@ -45,6 +48,31 @@ export default async function HomePage() {
             </p>
           </div>
         </div>
+
+        {manuals.length > 0 && (
+          <section className="mt-6" aria-label="社内ルール・マニュアル">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-3">社内ルール・マニュアル</h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {manuals.map((m) => (
+                <a
+                  key={m.key}
+                  href={m.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="card group flex items-start justify-between gap-3 border-brand/40 p-4 transition-colors duration-300 ease-standard hover:border-line-2"
+                >
+                  <span>
+                    <span className="block text-sm font-semibold text-ink">{m.title}</span>
+                    <span className="mt-1 block text-xs leading-relaxed text-ink-2">{m.desc}</span>
+                  </span>
+                  <span className="whitespace-nowrap text-xs text-brand-ink" aria-hidden>
+                    開く ↗
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="mt-6 grid gap-3 grid-cols-2 lg:grid-cols-4" aria-label="概要">
           <div className="stat">
