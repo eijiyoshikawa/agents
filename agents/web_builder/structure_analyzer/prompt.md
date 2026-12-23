@@ -57,7 +57,39 @@
 - ヘッダー高さ
 - 共通パディング
 
-### Step 6: ページ間の共通/固有要素の整理
+### Step 6: セマンティックHTML品質評価
+各ページのHTML構造を以下の基準で評価し、再現時の改善点を記録する:
+
+| 基準 | 評価観点 |
+|------|----------|
+| ランドマーク | `<header>`, `<nav>`, `<main>`, `<footer>`, `<aside>` の適切な使用 |
+| 見出し階層 | h1→h2→h3 の正しい階層（h1は各ページ1つ、スキップなし） |
+| リスト構造 | ナビは `<ul><li>` / 定義リストは `<dl>` |
+| フォーム | `<label>` と入力の紐付け、`<fieldset>` のグルーピング |
+| 画像 | 意味のある画像に `alt`、装飾画像は `role="presentation"` |
+
+参考サイトのセマンティクスが不十分な場合、**再現時に改善した構造で実装する**（見た目は合わせつつ、HTMLは正しくする）。
+
+### Step 7: コンポーネント粒度の判定
+再利用される要素を検出し、コンポーネント化の粒度を提案する:
+
+- **共通コンポーネント（必須）**: 2回以上出現する同一構造 → Header, Footer, CTA, SectionHeading
+- **汎用コンポーネント（推奨）**: パターンは同じだが内容が異なる → Card, Button, Badge
+- **ページ固有セクション**: 1回しか出現しない複合構造 → コンポーネント化不要、ページ内で直接記述
+- 粒度の目安: 1コンポーネントのJSXは**100行以内**。超えたら分割を検討
+
+### Step 8: レスポンシブブレイクポイント設計
+参考サイトのブレイクポイントを検出し、Tailwind のブレイクポイントへマッピング:
+
+| 参考サイト値 | Tailwindマッピング | 用途 |
+|-------------|-------------------|------|
+| ~639px | デフォルト（モバイル） | 1カラム、スタック表示 |
+| 640px~ | `sm:` | 小型タブレット |
+| 768px~ | `md:` | タブレット、2カラム化 |
+| 1024px~ | `lg:` | デスクトップ |
+| 1280px~ | `xl:` | ワイドデスクトップ |
+
+### Step 9: ページ間の共通/固有要素の整理
 - 共通コンポーネント: Header, Footer, CTA Section 等
 - ページ固有のセクション構成
 
@@ -131,7 +163,20 @@
     "Footer（全ページ共通）",
     "CTA Section（複数ページで使用）",
     "Section Heading（共通見出しパターン）"
-  ]
+  ],
+  "component_granularity": [
+    {"name": "Card", "occurrences": 12, "type": "generic", "props": ["title", "description", "icon", "link"]},
+    {"name": "Button", "occurrences": 8, "type": "generic", "variants": ["primary", "secondary", "ghost"]}
+  ],
+  "semantic_evaluation": {
+    "score": "good | fair | poor",
+    "issues": ["h2→h4のスキップあり（h3が欠落）", "nav内にul/liなし"],
+    "improvements_for_rebuild": ["見出し階層を修正", "ナビゲーションをul/liで構造化"]
+  },
+  "responsive_mapping": {
+    "detected_breakpoints": ["768px", "1024px", "1280px"],
+    "tailwind_mapping": {"768px": "md:", "1024px": "lg:", "1280px": "xl:"}
+  }
 }
 ```
 

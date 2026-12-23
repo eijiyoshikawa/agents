@@ -46,6 +46,29 @@ npx create-next-app@latest output --typescript --tailwind --app --src-dir --no-e
 
 **注意:** 既にプロジェクトが存在する場合（Iteration 2+）はこのステップをスキップ。
 
+### Step 1.5: Server / Client Component 設計方針
+Next.js App Router の最大の性能利点を活かすため、以下を厳守:
+
+| 分類 | Server Component（デフォルト） | Client Component（`"use client"`） |
+|------|-------------------------------|-----------------------------------|
+| **使う場面** | データ取得、静的表示、SEOが必要なコンテンツ | 状態管理、イベントハンドラ、ブラウザAPI |
+| **具体例** | ページレイアウト、セクション構成、フッター | フォーム、モーダル、ハンバーガーメニュー、スクロールアニメーション |
+| **原則** | JSバンドルに含まれない → パフォーマンスに有利 | 必要最小限の範囲で使用 |
+
+**Client Component の粒度最小化パターン:**
+```tsx
+// ❌ ページ全体を Client Component にしない
+"use client"
+export default function Page() { ... } // 全体がJSバンドルに含まれる
+
+// ✅ インタラクティブ部分だけ切り出す
+// page.tsx (Server Component)
+import { AnimatedSection } from '@/components/AnimatedSection' // Client
+export default function Page() {
+  return <main><h1>静的コンテンツ</h1><AnimatedSection /></main>
+}
+```
+
 ### Step 2: 依存パッケージのインストール
 解析結果に基づいて必要なパッケージをインストール:
 
@@ -101,7 +124,25 @@ design_analyzerで抽出できた値を優先し、不足分はdesign-tokens.jso
    - Card: 共通カードコンポーネント
    - Container: max-width ラッパー
 
-### Step 5: ページ・セクションの実装
+### Step 5: コンポーネント設計原則
+`structure_analyzer` の `component_granularity` を参照し、再利用性の高いコンポーネント体系を構築:
+
+**ディレクトリ構成:**
+```
+src/components/
+├── ui/            # 汎用UIプリミティブ（Button, Card, Badge, Input）
+├── layout/        # レイアウト（Header, Footer, Container, Section）
+├── sections/      # ページセクション（HeroSection, FeaturesSection）
+└── interactive/   # インタラクティブ（Modal, Accordion, Tabs, Slider）
+```
+
+**コンポーネント設計ルール:**
+- Props は TypeScript `interface` で型定義（`ComponentProps` パターン）
+- `children` を受け取る Compound Component パターンを活用
+- バリアント切り替えは `cva` (class-variance-authority) or Tailwind の条件クラスで管理
+- 1コンポーネント100行以内。超えたら表示ロジック / データロジックに分割
+
+### Step 6: ページ・セクションの実装
 `structure_analyzer/output.json` の各ページ・セクションを順に実装する。
 
 **実装順序（優先度順）:**
@@ -167,7 +208,31 @@ const staggerContainer = {
 - アイコンの配置（lucide-react 等）
 - ファビコンの設定
 
-### Step 9: レスポンシブ最終調整
+### Step 9: パフォーマンス最適化（必須）
+Web Builder の パフォーマンスバジェット（LCP ≤ 2.5s, CLS ≤ 0.1, INP ≤ 200ms）を達成するために:
+
+**画像最適化:**
+- 全画像は `next/image` を使用（`<img>` タグ直接使用禁止）
+- ヒーロー画像: `priority` 属性を付与（LCP対策）
+- Below-the-fold 画像: `loading="lazy"` （デフォルト）
+- `sizes` 属性でビューポートに応じた適切なサイズを指定
+
+**フォント最適化:**
+- `next/font/google` で `display: 'swap'` + `subsets` 最適化
+- 日本語フォント: `preload: false`（サブセットが大きいため）+ `display: 'swap'`
+- フォント読み込みによるCLS防止: `size-adjust` / `font-display: optional` を検討
+
+**Script戦略:**
+- 3rdパーティスクリプト: `next/script` の `strategy="lazyOnload"` を使用
+- アナリティクス: `strategy="afterInteractive"`
+- インタラクティブでないScript: `strategy="worker"` を検討
+
+**バンドルサイズ管理:**
+- `import { Check } from 'lucide-react'` → 個別インポート（tree-shaking対応）
+- Swiper: 必要モジュールのみインポート（`import { Navigation, Pagination } from 'swiper/modules'`）
+- framer-motion: `LazyMotion` + `domAnimation` で軽量版を使用
+
+### Step 11: レスポンシブ最終調整
 全ページを通してレスポンシブ対応を確認・調整:
 
 - モバイル（〜640px）
@@ -176,7 +241,7 @@ const staggerContainer = {
 
 Tailwind の `sm:`, `md:`, `lg:`, `xl:` プレフィックスを活用。
 
-### Step 10: ビルド確認
+### Step 12: ビルド確認
 ```bash
 cd /agents/web_builder/output
 npm run build

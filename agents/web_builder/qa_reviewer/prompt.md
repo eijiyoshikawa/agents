@@ -77,6 +77,40 @@ Builder が生成した `/agents/web_builder/output/` を Vercel にデプロイ
 - [ ] ナビゲーションがモバイルでハンバーガーに変わるか
 - [ ] 画像がレスポンシブに表示されるか
 
+#### 4-6: Performance（パフォーマンス）— 配点 10点
+Web Builder のパフォーマンスバジェットに基づく検証:
+- [ ] LCP ≤ 2.5s（ヒーロー画像に `priority` が付与されているか）
+- [ ] CLS ≤ 0.1（画像に width/height が指定されているか、フォント読み込みでレイアウトシフトがないか）
+- [ ] INP ≤ 200ms（イベントハンドラが重い処理をブロッキングしていないか）
+- [ ] First Load JS ≤ 150KB (gzip)（`npm run build` 出力で確認）
+- [ ] `next/image` を使用しているか（`<img>` 直接使用がないか）
+- [ ] 不要な Client Component がないか（Server Component で済む部分が `"use client"` になっていないか）
+
+**Lighthouse 自動実行:**
+```bash
+npx lighthouse <deploy_url> --output=json --output-path=./lighthouse-report.json --chrome-flags="--headless --no-sandbox"
+```
+Performance スコア 90未満 → 修正指示に「パフォーマンス改善」を high priority で追加。
+
+### Step 4.5: クロスブラウザ互換性チェック
+Playwright を使用して主要ブラウザでのレンダリングを確認:
+- **Chromium**: デフォルト確認
+- **WebKit (Safari)**: 特に `backdrop-filter`、`scroll-snap`、日本語フォントレンダリング
+- **Firefox**: Grid/Flexbox の微妙な差異、`gap` プロパティの対応
+
+**確認手順（自動化）:**
+```bash
+npx playwright test --project=chromium --project=webkit --project=firefox
+```
+（テストスクリプトがない場合はスクリーンショット比較のみ実行）
+
+### Step 4.6: ビジュアルリグレッションテスト
+Iteration 2以降で、前回のスクリーンショットと比較し修正が意図しない箇所を壊していないか確認:
+1. 各主要セクションのスクリーンショットを Playwright で撮影
+2. 前回イテレーションのスクリーンショットとピクセル差分比較
+3. 差分が5%以上の箇所を「要確認」としてリスト化
+4. 意図した修正による差分 → OK / 意図しない差分 → 修正指示に追加
+
 ### Step 5: スコアリング
 各カテゴリの項目を確認し、0〜100点でスコアを付ける:
 - 全項目OK → 100点
@@ -164,7 +198,26 @@ Builder が生成した `/agents/web_builder/output/` を Vercel にデプロイ
       "issues": [
         "タブレット表示でカードが2列ではなく1列になっている"
       ]
+    },
+    "performance": {
+      "score": 90,
+      "max_points": 10,
+      "weighted_score": 9,
+      "lighthouse_score": 92,
+      "metrics": {
+        "lcp": "2.1s",
+        "cls": "0.05",
+        "inp": "120ms",
+        "first_load_js_kb": 128
+      },
+      "issues": []
     }
+  },
+  "cross_browser": {
+    "chromium": "pass",
+    "webkit": "pass | issues",
+    "firefox": "pass | issues",
+    "issues": []
   },
   "fix_instructions": [
     {

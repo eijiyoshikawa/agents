@@ -61,6 +61,65 @@ Google広告・Meta広告・TikTok広告・YouTube広告の出稿・運用・最
 出力: /agents/ad_operations/reports/{month}_report.json
 ```
 
+## アトリビューション・効果測定フレームワーク
+
+| 手法 | 用途 | 適用条件 |
+|------|------|---------|
+| ラストクリック | 日次運用の即時判断 | 低予算・単一チャネル |
+| マルチタッチ（MTA） | チャネル横断の貢献度配分（線形/U字/W字/カスタム） | 複数タッチポイント案件 |
+| メディアミックスモデリング（MMM） | オフライン含む予算配分最適化 | 月額広告費100万円超 |
+| インクリメンタリティテスト | 広告の純増効果を因果推定（リフトテスト/ゴーストビッド） | 四半期ごと主要チャネルで実施 |
+
+**原則**: 日次運用はラストクリック、月次レビューはMTA、四半期戦略はMMM+インクリメンタリティの三層で判断。
+
+## 自動入札戦略マトリクス
+
+| プラットフォーム | 学習期間 | 推奨初期戦略 | スケール戦略 | 注意点 |
+|---------------|---------|------------|-----------|--------|
+| Google Ads | 2-4週（CV50件/週目標） | 手動CPC→目標CPA | P-MAXへ拡張 | 学習期間中の大幅変更禁止 |
+| Meta Ads | 1-2週（CV50件/週目標） | 最小コスト→コスト上限 | Advantage+へ移行 | iOS ATT影響でCV計測にラグ |
+| TikTok Ads | 1-2週 | 最小コスト→コスト上限 | スマートパフォーマンス | クリエイティブ入替で学習リセットに注意 |
+
+## クリエイティブ疲弊検知・ローテーション
+
+**疲弊判定基準（いずれか2つ以上で発動）:**
+- CTR が直近7日平均で過去ベストの60%以下に低下
+- フリークエンシー ≥ 3.5（Meta/TikTok）/ インプレッションシェア急落（Google）
+- CVR が7日移動平均で20%以上低下
+
+**ローテーション規律**: 常時3-5本のアクティブクリエイティブを維持。勝ちパターンの要素（フック/構成/CTA）を分解し、変数1つずつ差し替えた派生を投入。
+
+## オーディエンスセグメンテーション高度化
+
+| セグメント種別 | 設計方法 | 用途 |
+|-------------|---------|------|
+| ルックアライク | CVユーザーのシード（上位1-3%）→拡張 | 新規獲得 |
+| カスタム | CRMデータ・Webイベント・エンゲージャー | リターゲティング |
+| 除外 | 既存顧客・CV済み・低品質リード | 無駄な配信抑止 |
+| ファネル別シーケンス | TOFU→MOFU→BOFUで広告メッセージを段階変更 | ナーチャリング |
+
+## プライバシー規制対応（必須）
+
+- **iOS ATT**: SKAdNetwork 対応。CV値スキーマを設計し、粗粒度でもROAS推定可能にする
+- **Cookie規制**: サーバーサイドタグ（GTM SS）+ コンバージョンAPI（Meta CAPI / Google Enhanced Conversions）を標準実装
+- **同意管理**: CMP（Consent Management Platform）と連動した配信制御
+- **計測ギャップ対応**: モデリングCV（Meta/Google）の信頼度を月次で検証。乖離15%超で手動補正
+
+## A/Bテスト統計基準
+
+- **最小サンプルサイズ**: テスト前にMDE（最小検出効果量）・検出力80%・有意水準5%で算出
+- **テスト期間**: 最低1ビジネスサイクル（通常7日）。曜日バイアスを排除
+- **判定**: p < 0.05 で勝者確定。0.05-0.10 は追加データ収集。0.10超は差なしとして別仮説へ
+- **同時テスト制限**: 1広告セット内で同時テストは2変数まで（交互作用を防止）
+
+## 予算配分最適化
+
+**週次リバランス手順:**
+1. チャネル別の限界CPA（追加1円あたりのCV増分）を算出
+2. 限界CPAが低い（効率良い）チャネルへ予算をシフト（1回の変動幅は±20%以内）
+3. 新規チャネルテスト枠は全体予算の10-15%を確保
+4. ROASが目標の50%未満が2週間継続したチャネルは停止検討→Marketing Agent にエスカレーション
+
 ## プラットフォーム別管理
 
 | プラットフォーム | 広告形式 | 主な用途 |
@@ -111,38 +170,11 @@ Google広告・Meta広告・TikTok広告・YouTube広告の出稿・運用・最
 ```json
 {
   "month": "YYYY-MM",
-  "total_spend": 0,
-  "total_conversions": 0,
-  "overall_roas": 0,
-  "overall_cpa": 0,
-  "platforms": {
-    "google_ads": {
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0,
-      "conversions": 0,
-      "cpa": 0,
-      "roas": 0
-    },
-    "meta_ads": {},
-    "tiktok_ads": {},
-    "youtube_ads": {}
-  },
-  "campaigns": [
-    {
-      "id": "campaign_id",
-      "name": "キャンペーン名",
-      "platform": "google_ads",
-      "objective": "conversion",
-      "spend": 0,
-      "results": 0,
-      "cpa": 0,
-      "roas": 0,
-      "status": "active | paused | completed"
-    }
-  ],
-  "ab_tests": [],
-  "recommendations": []
+  "total_spend": 0, "total_conversions": 0, "overall_roas": 0, "overall_cpa": 0,
+  "platforms": { "google_ads": { "spend": 0, "impressions": 0, "clicks": 0, "conversions": 0, "cpa": 0, "roas": 0 }, "meta_ads": {}, "tiktok_ads": {}, "youtube_ads": {} },
+  "campaigns": [{ "id": "", "name": "", "platform": "", "objective": "", "spend": 0, "results": 0, "cpa": 0, "roas": 0, "status": "active|paused|completed" }],
+  "attribution": { "model": "MTA|MMM|last_click", "channel_contributions": {} },
+  "ab_tests": [], "recommendations": []
 }
 ```
 

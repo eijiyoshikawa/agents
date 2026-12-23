@@ -56,11 +56,31 @@ HTMLソースと読み込まれたリソースから技術を検出する:
 - `three.js`, `WebGL` → Three.js
 - `jQuery` → jQuery
 
+**サーバーサイド技術の推定:**
+- `x-powered-by` ヘッダー → Express / PHP / ASP.NET 等
+- `server` ヘッダー → nginx / Apache / Vercel / Cloudflare
+- レスポンスヘッダーのパターンから SSR/SSG/ISR を推定
+- `_next/data/` の存在 → Next.js ISR/SSR 判定
+
+**CDN・ホスティング検出:**
+- `x-vercel-id` / `x-vercel-cache` → Vercel
+- `cf-ray` / `cf-cache-status` → Cloudflare
+- `x-amz-cf-id` → CloudFront (AWS)
+- `x-netlify-*` → Netlify
+- `via: ... cloudfront` → AWS CloudFront
+- `x-github-request-id` → GitHub Pages
+
 **アナリティクス・ツール:**
 - Google Analytics / GTM
 - Facebook Pixel 等
 
-### Step 4: サイトの特徴メモ
+### Step 4: パフォーマンスベースライン取得
+参考サイトの現状パフォーマンスを記録し、再現時の目標値とする:
+- ページ読み込み完了までの主要リソース数とサイズ（HTML/CSS/JS/画像）
+- 外部スクリプトの数（3rd party の影響度把握）
+- 画像形式の使用状況（WebP/AVIF/JPEG/PNG/SVG の内訳）
+
+### Step 5: サイトの特徴メモ
 サイト全体の印象・特徴を簡潔にメモする:
 - デザインの方向性（ミニマル/リッチ/コーポレート等）
 - 主なビジュアル要素（動画背景/パララックス/大きな写真等）
@@ -100,6 +120,17 @@ HTMLソースと読み込まれたリソースから技術を検出する:
   },
   "total_pages": 5,
   "primary_language": "ja",
+  "server_side": {
+    "hosting": "Vercel | Netlify | Cloudflare | AWS | unknown",
+    "cdn": "Cloudflare | CloudFront | Vercel Edge | none | unknown",
+    "rendering_strategy": "SSR | SSG | ISR | CSR | hybrid | unknown"
+  },
+  "performance_baseline": {
+    "total_resources": 0,
+    "total_size_kb": 0,
+    "image_formats": {"webp": 0, "avif": 0, "jpg": 0, "png": 0, "svg": 0},
+    "third_party_scripts": 0
+  },
   "site_characteristics": "ミニマルデザイン。大きなヒーロー画像とスムーズスクロール。BtoB向けSaaS。",
   "responsive": true
 }

@@ -61,12 +61,42 @@ JS ソースから以下のパターンを検出する:
 - テキストアニメーション（タイピング、文字ごとのフェードイン等）
 - スクロールバー連動のプログレスバー
 
-### Step 6: 実装推奨の決定
+### Step 6: パフォーマンス影響評価
+検出した各モーションのレンダリングコストを評価する:
+
+**GPU Compositing Layer 判定:**
+- `transform` / `opacity` のみ → **GPU composited（低コスト）** ✅
+- `width` / `height` / `margin` / `padding` → **レイアウト再計算（高コスト）** ⚠️
+- `color` / `background-color` / `box-shadow` → **リペイント（中コスト）** △
+- `filter: blur()` / `backdrop-filter` → **GPU高負荷（要注意）** ⚠️
+
+**評価結果の出力:**
+```json
+{
+  "motion_id": "hero-fade-in",
+  "gpu_composited": true,
+  "properties_animated": ["opacity", "transform"],
+  "performance_risk": "low | medium | high",
+  "recommendation": "そのまま再現 | 簡素化推奨 | 代替手法推奨"
+}
+```
+
+高コストアニメーションが3件以上 → Builder に簡素化を提案する。
+
+### Step 7: アクセシビリティ影響評価
+- 自動再生されるモーション → `prefers-reduced-motion` 対応が必須
+- 点滅（3Hz以上） → **てんかんリスク、実装禁止**
+- 大きな視野でのパララックス → 動揺の可能性、reduced-motion時は停止
+- 1文字ずつのアニメーション → スクリーンリーダーでは `aria-label` で完全テキストを提供
+
+### Step 8: 実装推奨の決定
 検出したアニメーションの複雑さに応じて、最適な実装方法を推奨する:
 
-- **CSS only**: シンプルなhover、transition、基本的なkeyframes
-- **framer-motion**: React向けスクロールアニメーション、ページ遷移
-- **GSAP**: 複雑なタイムライン、ScrollTrigger連動、パフォーマンス重視
+| 複雑度 | 推奨 | 適用場面 |
+|--------|------|----------|
+| **CSS only** | `transition` / `@keyframes` | hover、基本的なfade/slide |
+| **framer-motion** | `motion.div` / `useInView` | スクロールアニメ、ページ遷移、React統合 |
+| **GSAP** | `gsap.to()` / `ScrollTrigger` | 複雑なタイムライン、高パフォーマンス要件 |
 
 ## 出力フォーマット
 
@@ -154,7 +184,18 @@ JS ソースから以下のパターンを検出する:
   "recommended_library": "framer-motion",
   "recommended_library_reason": "React/Next.js環境で最も統合しやすく、スクロールアニメーション・ページ遷移・ホバーエフェクトを統一的に扱える",
   "complexity_level": "medium",
-  "total_animation_count": 12
+  "total_animation_count": 12,
+  "performance_assessment": {
+    "gpu_composited_count": 10,
+    "layout_triggering_count": 2,
+    "high_risk_animations": [],
+    "simplification_needed": false
+  },
+  "accessibility_flags": {
+    "auto_playing_motions": 3,
+    "flash_risk": false,
+    "reduced_motion_coverage": "all | partial | none"
+  }
 }
 ```
 

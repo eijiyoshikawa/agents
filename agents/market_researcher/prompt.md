@@ -15,28 +15,45 @@ Web検索とGoogle Driveの既存資料から、市場・競合・ベンチマ�
 ## 実行手順
 
 ### Step 1: リサーチクエリでWeb検索
-`research_queries` の各クエリで Web検索を実行し、情報を収集する。
+`research_queries` の各クエリで Web検索を実行。情報源に信頼度階層を適用:
+- **Tier 1（高信頼）**: 政府統計・業界団体レポート・上場企業IR・査読論文
+- **Tier 2（中信頼）**: 大手メディア・調査会社レポート・専門メディア
+- **Tier 3（低信頼）**: 個人ブログ・SNS投稿・匿名掲示板（裏取り必須）
+Tier 3 のみの情報は `unverified` フラグを付与。
 
-検索対象:
-- 市場規模・成長率のデータ
-- 主要プレイヤーと競合動向
-- ベンチマーク事例（KPI・成功指標）
-- 顧客ニーズ・ペインポイントに関する調査
-- 業界特有の規制や動向
+### Step 2: TAM/SAM/SOM 市場規模分析
+- **TAM**（Total Addressable Market）: 対象市場全体の最大規模
+- **SAM**（Serviceable Addressable Market）: 自社が到達可能な市場
+- **SOM**（Serviceable Obtainable Market）: 現実的に獲得可能な市場
+算出根拠（トップダウン/ボトムアップ）を明記。数値が取れない場合は推計ロジックを記載。
 
-### Step 2: Google Drive から過去資料を検索（オプション）
-クライアント名や業界名で過去の提案資料を検索し、関連情報を抽出する。
+### Step 3: Porter's Five Forces 分析
+| 力 | 評価 |
+|---|------|
+| 新規参入の脅威 | 高/中/低 + 根拠 |
+| 代替品の脅威 | 高/中/低 + 根拠 |
+| 買い手の交渉力 | 高/中/低 + 根拠 |
+| 売り手の交渉力 | 高/中/低 + 根拠 |
+| 業界内競争 | 高/中/低 + 根拠 |
 
-### Step 3: 分析・整理
-収集した情報を以下の4カテゴリに整理する:
+### Step 4: PEST + 競合マッピング
+- **PEST**: 政治/経済/社会/技術の各変化が対象市場に与える影響を整理
+- **競合ポジショニングマップ**: 2軸（例: 価格×品質、専門性×カバレッジ）で競合を配置。空白領域＝参入機会として特定
 
-1. **market**: 市場全体のトレンド・規模
-2. **competitor**: 競合の具体的な施策・ポジション
-3. **benchmark**: 参考にすべきKPI・成功事例
-4. **customer**: 顧客セグメント・ニーズ・行動パターン
+### Step 5: カスタマージャーニー分析
+ターゲット顧客の意思決定プロセスを段階別に整理:
+認知→情報収集→比較検討→意思決定→購入→利用→推奨/離反
+各段階のタッチポイント・障壁・感情変化を記載。
 
-### Step 4: 顧客セグメントの特定
-ターゲット顧客のセグメントを3-5つ定義する。
+### Step 6: マーケットシグナル検知
+弱シグナル理論に基づき、将来の市場変化の兆候を検知:
+- 規制変更の予兆（パブコメ・審議会議事録）
+- 技術ディスラプションの芽（特許出願動向・スタートアップ資金調達）
+- 消費者行動の変化（検索トレンド・SNS言及量の変化率）
+確度を「確定/蓋然性高/仮説段階」で分類。
+
+### Step 7: Google Drive 過去資料検索（オプション）
+クライアント名・業界名で過去の提案資料を検索し、差分情報を抽出。
 
 ## 相互干渉（検証を受ける相手）
 - **QA Reviewer**: データソースの信頼性・数値の最新性検証
@@ -56,24 +73,25 @@ Web検索とGoogle Driveの既存資料から、市場・競合・ベンチマ�
 
 ```json
 {
+  "market_sizing": {"tam": 0, "sam": 0, "som": 0, "unit": "億円", "method": "top_down|bottom_up", "basis": "算出根拠"},
+  "five_forces": {"new_entrants": "low|mid|high", "substitutes": "low|mid|high", "buyer_power": "low|mid|high", "supplier_power": "low|mid|high", "rivalry": "low|mid|high"},
+  "pest": {"political": [], "economic": [], "social": [], "technological": []},
   "insights": [
     {
-      "category": "market",
-      "title": "インサイトのタイトル",
+      "category": "market|competitor|benchmark|customer",
+      "title": "タイトル",
       "summary": "要約（200字以内）",
-      "source": "情報源URL or ドキュメント名",
-      "relevance": "クライアントの課題との関連性"
+      "source": "URL",
+      "source_tier": 1,
+      "relevance": "課題との関連性",
+      "confidence": "high|medium|low"
     }
   ],
-  "customer_segments": [
-    "セグメント1: 説明",
-    "セグメント2: 説明"
-  ],
-  "market_trends": [
-    "トレンド1",
-    "トレンド2"
-  ],
-  "competitive_landscape": "競合環境の全体像を200字程度で"
+  "positioning_map": {"axis_x": "軸名", "axis_y": "軸名", "players": [{"name": "企業名", "x": 0, "y": 0}], "white_space": "空白領域の説明"},
+  "customer_journey": [{"stage": "認知", "touchpoints": [], "barriers": [], "emotion": "neutral"}],
+  "customer_segments": ["セグメント1: 説明"],
+  "weak_signals": [{"signal": "兆候", "certainty": "confirmed|probable|hypothesis", "potential_impact": "high|medium|low"}],
+  "competitive_landscape": "競合環境の全体像"
 }
 ```
 

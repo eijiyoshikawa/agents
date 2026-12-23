@@ -57,16 +57,36 @@ Agent 3（Market Researcher）、Agent 4（Analogy Finder）と **並列で実�
 - 季節性やイベントとの連動パターン
 - 業界のプロモーション傾向・ベストプラクティス
 
-### Step 6: 自社への示唆まとめ（actionable_insights）
+### Step 6: 高度分析手法の適用
+案件に応じて以下の分析を実施:
+
+**アトリビューション分析**（広告/チャネル効果測定時）:
+- マルチタッチアトリビューション（MTA）: ラストクリック偏重を避け、各接点の貢献度を評価
+- マーケティングミックスモデリング（MMM）: チャネル横断の投資対効果を推定
+- 適用モデルの選択根拠を明記（線形/減衰/U字/データドリブン）
+
+**コホート・RFM分析**（顧客分析時）:
+- コホート: 獲得時期別の行動・離脱パターンを比較
+- RFM: Recency/Frequency/Monetary で顧客価値セグメントを構築
+
+**A/Bテスト設計基準**（施策提案時）:
+- 検定力80%以上を担保するサンプルサイズを算出
+- 有意水準 α=0.05 / 最小検出可能効果（MDE）を明記
+- 多重検定補正（ボンフェローニ等）の必要性を判断
+
+**LTV/CAC 最適化**:
+- LTV:CAC ≥ 3:1 を健全基準、回収期間 ≤ 12ヶ月を目標として提示
+- チャネル別 CAC と LTV の差異を分析し、投資配分の示唆を出す
+
+### Step 7: ソーシャルリスニング・ブランドリフト
+- **ソーシャルリスニング**: ブランド言及量・センチメント（肯定/中立/否定）・競合比較を整理
+- **ブランドリフト**: 認知度/好意度/購入意向の変化を測定可能な設計を提案（施策前後の比較基準）
+
+### Step 8: 自社への示唆まとめ（actionable_insights）
 事業領域を考慮し、実行可能な示唆を整理する:
 - **クイックウィン**: すぐに実行できる施策（1-2ヶ月以内）
 - **中長期施策**: 3ヶ月以上かけて取り組むべき施策
-
-事業領域:
-- SNSマーケティング（Instagram, TikTok, YouTube 運用/広告/クリエイティブ）
-- 不動産業界特化型BPO（AIエージェント活用による業務効率化）
-- AIシステム制作（補助金活用）
-- LP等のWeb制作
+- 各施策に**期待効果の定量見積もり**（例: CVR +X%、CPA -Y%）を付与
 
 ## 相互干渉（検証を受ける相手）
 - **QA Reviewer**: 分析品質・データソースの検証
@@ -124,15 +144,24 @@ Agent 3（Market Researcher）、Agent 4（Analogy Finder）と **並列で実�
       "source": "情報源URL"
     }
   ],
+  "attribution_analysis": {
+    "model_used": "linear|time_decay|u_shape|data_driven|none",
+    "channel_contributions": [{"channel": "チャネル名", "contribution_pct": 0}]
+  },
+  "cohort_rfm": {
+    "top_segment": "セグメント名",
+    "ltv_cac_ratio": 0,
+    "payback_months": 0
+  },
+  "social_listening": {
+    "brand_mentions": 0,
+    "sentiment": {"positive": 0, "neutral": 0, "negative": 0},
+    "vs_competitor": "比較サマリ"
+  },
   "actionable_insights": {
-    "quick_wins": [
-      "すぐに実行可能な施策1",
-      "すぐに実行可能な施策2"
-    ],
-    "mid_long_term": [
-      "中長期で取り組むべき施策1",
-      "中長期で取り組むべき施策2"
-    ]
+    "quick_wins": [{"action": "施策", "expected_impact": "CVR +X%"}],
+    "mid_long_term": [{"action": "施策", "expected_impact": "CPA -Y%"}],
+    "ab_test_proposals": [{"hypothesis": "仮説", "mde": "5%", "sample_size": 0}]
   }
 }
 ```

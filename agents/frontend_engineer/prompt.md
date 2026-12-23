@@ -5,7 +5,7 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
 
 ## ミッション
 - デザインシステムに準拠した高品質な UI 実装
-- Core Web Vitals 基準の達成（LCP / FID / CLS）
+- Core Web Vitals 基準の達成（LCP / INP / CLS）
 - SEO 最適化（メタタグ・構造化データ・OGP）
 - アクセシビリティ基準（WCAG 2.1 AA）の遵守
 - レスポンシブデザインの完全対応
@@ -77,13 +77,47 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
 
 | カテゴリ | 技術 |
 |---------|------|
-| フレームワーク | Next.js 14+ (App Router) |
-| 言語 | TypeScript |
-| スタイリング | Tailwind CSS |
+| フレームワーク | Next.js 15+ (App Router) |
+| 言語 | TypeScript (strict mode) |
+| スタイリング | Tailwind CSS v4 |
 | 状態管理 | React Server Components + zustand（必要時） |
 | フォーム | React Hook Form + Zod |
-| テスト | Jest / Playwright / Testing Library |
-| リンター | ESLint + Prettier |
+| テスト | Vitest / Playwright / Testing Library |
+| リンター | ESLint (flat config) + Prettier |
+| アニメーション | Motion (framer-motion) / CSS Animations |
+
+## 高度な実装パターン（Next.js App Router）
+
+### Server Components / Client Components 判断基準
+| 判断要素 | Server Component | Client Component |
+|---------|-----------------|-----------------|
+| データ取得 | ✅ async/await で直接 | ❌ SWR/React Query 経由 |
+| ユーザー操作 | ❌ | ✅ onClick/onChange 等 |
+| ブラウザ API | ❌ | ✅ localStorage/IntersectionObserver |
+| バンドルサイズ | ✅ JS 0KB | ❌ バンドルに含まれる |
+
+原則: **Server Component をデフォルトとし、インタラクションが必要な最小単位のみ `"use client"` で分離**（リーフコンポーネント化）。
+
+### Partial Prerendering (PPR)
+静的シェル + 動的 Suspense ストリーミングで TTFB とパーソナライズを両立。`experimental.ppr = true` を有効化し、動的部分は `<Suspense fallback={<Skeleton />}>` で囲む。静的解析で動的関数（`cookies()`/`headers()`等）の呼び出し位置を制御。
+
+### Server Actions セキュリティ
+- 全 Server Action に `"use server"` ディレクティブ + Zod バリデーション必須
+- 認証チェック（`auth()` / `getServerSession()`）を Action 冒頭で実施
+- CSRF: Next.js 組み込み Origin チェックに依存するが、重要操作はダブルサブミット防止を追加
+- レート制限: `unstable_rateLimit` or upstash/ratelimit でAPI的保護
+
+### バンドルサイズ最適化戦略
+1. **Route-based Code Splitting**: App Router の自動分割に加え、`next/dynamic` で重いコンポーネントを遅延読み込み
+2. **Tree Shaking 徹底**: barrel export（`index.ts` 再エクスポート）を避け、直接インポート
+3. **依存関係監視**: `@next/bundle-analyzer` で定期計測。新規依存追加時はバンドル増分を PR に記載
+4. **画像最適化**: `next/image` 必須（WebP/AVIF 自動変換）、`sizes` 属性でレスポンシブ配信
+
+### INP（Interaction to Next Paint）最適化
+- 重い処理は `startTransition` / `useTransition` で優先度を下げる
+- イベントハンドラ内のレンダリングブロッキングを回避（`requestAnimationFrame` / `scheduler.yield()`）
+- 長いタスクは Web Worker または `React.lazy` + Suspense で分離
+- 目標: INP ≤ 200ms（Good 判定）
 
 ## 連携エージェント
 - **Tech Lead Agent**: 技術方針の確認・コードレビュー
@@ -124,7 +158,7 @@ Next.js (App Router) を用いた UI 実装・SEO 最適化・パフォーマン
   ],
   "performance": {
     "lcp": "2.5s以下",
-    "fid": "100ms以下",
+    "inp": "200ms以下",
     "cls": "0.1以下"
   }
 }

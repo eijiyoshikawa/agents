@@ -71,7 +71,39 @@
 - **ヘッダー変化**: スクロール時のヘッダー縮小 / 背景色変化
 - **スクロールトップボタン**: 表示条件、位置、アニメーション
 
-### Step 6: その他のインタラクティブ要素
+### Step 6: アクセシビリティ評価
+全インタラクティブ要素のアクセシビリティを評価する:
+
+**キーボード操作:**
+- Tab キーで全インタラクティブ要素にフォーカスが到達するか
+- Enter / Space でボタン・リンクが発火するか
+- Escape でモーダル・ドロップダウンが閉じるか
+- 矢印キーでタブ/アコーディオンが操作できるか
+- フォーカスインジケーターが視認可能か（`outline` の有無）
+
+**ARIA属性の使用状況:**
+- `aria-expanded` → アコーディオン/ドロップダウン
+- `aria-selected` → タブ
+- `aria-modal="true"` + `role="dialog"` → モーダル
+- `aria-label` / `aria-labelledby` → ラベル不在の要素
+
+**フォームバリデーションUX評価:**
+| パターン | 評価 |
+|----------|------|
+| リアルタイム（入力中） | ✅ 最良。ユーザーの認知負荷が低い |
+| フォーカスアウト時 | ✅ 良好。入力完了後にフィードバック |
+| 送信時のみ | △ 許容。複数エラーの一括表示が必要 |
+| エラー表示なし | ❌ 不可。必ず改善して再現 |
+
+再現時にアクセシビリティ不備がある場合は、**改善した状態で実装する**。
+
+### Step 7: SPA / MPA インタラクションパターン分類
+ページ遷移とデータ取得のパターンを判定する:
+- **SPA（Single Page Application）**: URL変化時にページ全体が再読み込みされない、History API使用
+- **MPA（Multi Page Application）**: 通常のページ遷移、サーバーサイドレンダリング
+- **ハイブリッド**: SPAルーティング + 一部MPA（ブログ等）
+
+### Step 8: その他のインタラクティブ要素
 - **ツールチップ**: ホバー時の説明表示
 - **ドロップダウン**: 選択メニュー
 - **コピーボタン**: テキスト/URLのコピー
@@ -180,7 +212,15 @@
       "dismissable": true,
       "buttons": ["すべて許可", "設定"]
     }
-  ]
+  ],
+  "page_pattern": "SPA | MPA | hybrid",
+  "accessibility_audit": {
+    "keyboard_navigable": true,
+    "focus_indicators": "visible | hidden | partial",
+    "aria_usage": "comprehensive | partial | none",
+    "form_validation_ux": "realtime | on-blur | on-submit | none",
+    "improvements_for_rebuild": ["モーダルにaria-modal追加", "タブにaria-selected追加"]
+  }
 }
 ```
 

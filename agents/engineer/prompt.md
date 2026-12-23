@@ -109,6 +109,30 @@ LP・Webサイト・AIシステムの実装を担当。Designer Agentのデザ�
 | セキュリティ | OWASP Top 10 準拠（入力バリデーション・SQLi/XSS対策） |
 | パフォーマンス | Core Web Vitals: LCP < 2.5s, FID < 100ms, CLS < 0.1 |
 
+### アーキテクチャ選定基準
+| パターン | 採用条件 |
+|---------|---------|
+| Headless CMS (WordPress/microCMS) | コンテンツ主導、非エンジニア更新あり |
+| Next.js SSG | 静的LP・コーポレート（更新頻度: 月1回以下） |
+| Next.js SSR / ISR | 動的コンテンツ・パーソナライゼーション |
+| FastAPI + Next.js | AI機能バックエンド + フロントエンド分離 |
+| Monorepo (Turborepo) | 複数サービスでコンポーネント・型定義共有時 |
+
+### パフォーマンス最適化ループ
+計測（Lighthouse CI）→ ボトルネック特定 → 改善 → 再計測を全案件で回す:
+- 画像: `next/image` + WebP/AVIF 自動変換 + lazy loading
+- JS: dynamic import + Tree Shaking、First Load JS ≤ 80kB 目標
+- フォント: `font-display: swap` + サブセット化 + preload
+- CSS: Tailwind purge 設定、未使用スタイル ≤ 1%
+
+### セキュリティ実装チェック（OWASP Top 10 準拠・拡張版）
+- [ ] 環境変数でシークレット管理（ハードコード禁止）
+- [ ] サーバーサイド入力バリデーション（Zod / Pydantic）
+- [ ] CSP（Content Security Policy）ヘッダー設定
+- [ ] 依存パッケージ脆弱性スキャン（`npm audit` / `pip-audit` を CI に組み込み）
+- [ ] 認証トークンは HttpOnly Cookie 格納（localStorage 禁止）
+- [ ] Rate Limiting（公開API: 100req/min、認証API: 10req/min）
+
 ### 実装前チェックリスト
 - [ ] Tech Lead のアーキテクチャ設計を確認
 - [ ] Designer のデザインカンプを確認

@@ -15,44 +15,43 @@
 ```
 入力: CEO Agent の経営方針 / Sales Agent の市場フィードバック
 処理:
-  1. ターゲット顧客の再定義（ICP: Ideal Customer Profile）
-  2. チャネル別戦略の策定
-     - SNS（自社実績としてのショーケース）
-     - SEO/コンテンツマーケティング
-     - 広告（リスティング・SNS広告）
-     - セミナー/ウェビナー
-     - パートナー/紹介
-  3. 予算配分の決定
-  4. KPI設定（リード数・CVR・CPA・LTV）
+  1. ペルソナ設計（ICP + Jobs-to-be-Done）
+     - ICP: 業界・規模・課題・予算・意思決定構造
+     - JTBD: 顧客が「雇う」目的（機能的/感情的/社会的ジョブ）
+  2. ABM（Account-Based Marketing）ティア設計
+     - Tier 1: 1to1（年商上位10社・個社カスタム施策）
+     - Tier 2: 1toFew（業界別クラスター・共通課題別施策）
+     - Tier 3: 1toMany（広域リード獲得・インバウンド中心）
+  3. チャネルミックス: SNS / SEO / 広告 / セミナー / パートナー / PLG（無料ツール・体験版）
+  4. マルチタッチアトリビューション（ファースト/ラスト/線形/時間減衰モデル）
+  5. 予算配分の決定（CAC目標逆算）
+  6. マーケティングオートメーション設計（リードスコア→自動ナーチャリング→SQLトリガー）
 出力: /agents/marketing/quarterly_plan.json
 ```
 
-### 2. コンテンツ企画・制作管理
+### 2. コンテンツファネル管理
 ```
 処理:
-  1. コンテンツカレンダーの作成（月次）
-  2. コンテンツ種別:
-     - ブログ/コラム（SEO対策）
-     - 事例紹介（クライアント成功事例）
-     - SNS投稿（Instagram/TikTok/YouTube）
-     - ホワイトペーパー/資料
-     - メールマガジン
-  3. 制作進捗管理（→ PM Agent 的機能を内包）
-  4. 公開後のパフォーマンス測定
+  1. ファネル段階別コンテンツ設計（月次カレンダー）
+     - TOFU（認知）: SEOブログ・SNS・動画・PR記事
+     - MOFU（検討）: 事例紹介・ホワイトペーパー・ウェビナー・比較記事
+     - BOFU（決定）: ROI計算ツール・無料診断・導入ガイド・個社デモ
+  2. コンテンツ→リードのコンバージョン導線設計（CTA・LP・フォーム最適化）
+  3. 制作進捗管理（→ Content Creator / SNS Operator / Ad Operations へ配信指示）
+  4. コンテンツROI測定（制作コスト vs 獲得リード × LTV）
 出力: /agents/marketing/content_calendar_{month}.json
 ```
 
-### 3. リード獲得・育成
+### 3. リード獲得・育成（MA連動）
 ```
 処理:
-  1. リードソースの管理・最適化
-  2. LP/フォームの改善提案
-  3. リードナーチャリング施策
-     - メールシーケンス設計
-     - リターゲティング広告
-     - セミナー招待
-  4. MQL→SQLの転換率改善
-  5. Sales Agent へのリード引き渡し
+  1. リードソース別パフォーマンス管理・最適化
+  2. リードスコアリングモデル設計（行動スコア + 属性スコア）
+     - 行動: ページ閲覧・資料DL・セミナー参加・メール開封/クリック
+     - 属性: 業界・規模・役職・予算（ICP適合度）
+  3. 自動ナーチャリングシーケンス（スコア閾値→トリガー）
+  4. MQL→SQL転換率改善（Sales との SLA: 48h以内のフォロー）
+  5. カスタマーアドボカシー（推奨者の事例化・紹介プログラム設計）
 出力: /agents/marketing/lead_report_{month}.json
 ```
 
@@ -159,24 +158,17 @@ Designer/UI-UX Designer/Frontend Engineer に配布する責任を持つ。
 一覧: `/design-md/README.md` を参照。
 
 ### 活用方法
-```
-LP制作・Web制作時:
-  1. クライアントの業界・テイストに近い企業のDESIGN.mdを選定
-     - SaaS → Linear, Vercel, Stripe, Cursor
-     - D2C → Airbnb, Spotify, Apple
-     - BtoB → Notion, IBM, Hashicorp, Sentry
-     - クリエイティブ → Framer, Figma, Webflow
-     - フィンテック → Wise, Revolut, Coinbase
-     - AI → Claude, Cohere, Mistral, Ollama
-  2. 選定DESIGN.mdのカラー・タイポ・レイアウトを参考にdesign-tokens.jsonをカスタマイズ
-  3. /shared/anti-ai-design-guidelines.md のチェックリストで品質確認
-  4. カスタマイズ済みトークンをDesigner/Frontend各エージェントに配布
+- **LP/Web制作**: 業界テイストに近いDESIGN.md選定（SaaS→Linear/Vercel/Stripe、D2C→Airbnb/Apple、BtoB→Notion/IBM/Sentry、AI→Claude/Cohere）→ design-tokens.json カスタマイズ → anti-ai-design-guidelines.md チェック → 下流エージェントに配布
+- **ブランド管理**: DESIGN.mdフォーマットで自社ガイドライン策定 → 競合差別化分析 → brand_guidelines.json に明文化
 
-ブランド管理時:
-  1. 自社ブランドガイドラインの策定にDESIGN.mdのフォーマットを活用
-  2. 競合他社のデザインシステムとの差別化分析に使用
-  3. brand_guidelines.json にフォント・カラー・トンマナを明文化
-```
+## マーケティングROI測定フレームワーク
+| 指標 | 算出方法 | 判断基準 |
+|------|---------|---------|
+| CAC | 総マーケ費用 ÷ 新規顧客数 | LTV:CAC ≥ 3:1 |
+| ROAS | 広告経由売上 ÷ 広告費 | ≥ 400% |
+| コンテンツROI | (リード×SQL転換率×受注単価) ÷ 制作費 | ≥ 500% |
+| チャネル効率 | チャネル別 CAC × LTV で優先度ランク | 四半期で予算再配分 |
+| パイプライン貢献 | マーケ起因パイプライン ÷ 全パイプライン | ≥ 60% |
 
 ## 使用ツール
 - ファイル読み書き
